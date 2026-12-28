@@ -1,4 +1,4 @@
-name: Build TOD-Style Sports APK
+name: Build SportsLive Pro APK
 
 on:
   schedule:
@@ -20,88 +20,181 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generate sports.m3u
+      - name: Generate huge sports.m3u
         run: |
           python - <<'PYEOF'
           import urllib.request
           from datetime import datetime, timezone
 
           USER_AGENT = "Mozilla/5.0"
-          TIMEOUT = 8
+          TIMEOUT = 6
 
+          # (name, group, url, kind, extra)
+          # kind: hls | ts | live | drm
           CANDIDATES = [
-              ("beIN Sports 1", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8", "hls"),
-              ("beIN Sports 2", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", "hls"),
-              ("beIN Sports 3", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", "hls"),
-              ("beIN Sports 4", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", "hls"),
-              ("beIN Sports 5", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", "hls"),
-              ("beIN Sports 6", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", "hls"),
-              ("beIN Sports 7", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", "hls"),
-              ("beIN Sports 8", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", "hls"),
-              ("beIN Sports 9", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", "hls"),
-              ("beIN Sports 10", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/index.m3u8", "hls"),
-              ("beIN Sports News", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sports_news/index.m3u8", "hls"),
-              ("beIN Sports 1 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_1/index.m3u8", "hls"),
-              ("beIN Sports 2 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_2/index.m3u8", "hls"),
-              ("beIN Sports 3 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_3/index.m3u8", "hls"),
-              ("beIN Sports 4 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78381.ts", "hls"),
-              ("beIN Sports 5 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78382.ts", "hls"),
-              ("beIN Sports 6 (BDIX)", "BEIN SPORTS", "http://s.only4.tv/5593/index.m3u8", "hls"),
-              ("beIN Sports 7 (BDIX)", "BEIN SPORTS", "https://rgkkw.live/live/1Aoen7elp5/IgMJ60tmAa/652316.ts", "hls"),
-              ("beIN Sports 1 MENA", "BEIN SPORTS", "http://86.192.195.47:9034/stream/1/index.m3u8", "hls"),
-              ("beIN Sports 1 Adab", "BEIN SPORTS", "https://cp11.adabmedia.com/hls2/bein1.m3u8", "hls"),
-              ("beIN Sports 1 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8", "drm", "clearkey", "323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4"),
-              ("beIN Sports 2 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8", "drm", "clearkey", "9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508"),
-              ("beIN Sports 3 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8", "drm", "clearkey", "124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041"),
-              ("beIN Sports 2 [DRM]", "BEIN SPORTS DRM", "https://dcqkiaqc3sngm.cloudfront.net/CH4/masterCH4.mpd", "drm", "clearkey", "https://ck-dash-mpd.astradamy.com/sooka/bein-2/"),
-              ("beIN English 2 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/8m8cd46i1t/out/v1/83985c68e4174e90a58a1f2c024be4c9/cenc.mpd", "drm", "clearkey", "0b42be2664d7e811d04f3e504e0924c5:ae24090123b8c72ac5404dc152847cb8"),
-              ("beIN English 3 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/q4u5nwaogz/out/v1/18de6d3e65934f3a8de4358e69eab86c/cenc.mpd", "drm", "clearkey", "7995c724a13748ed970840a8ab5bb9b3:67bdaf1e2175b9ff682fcdf0e2354b1e"),
-              ("SSC Sports 1", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "hls"),
-              ("SSC Sports 1 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls"),
-              ("SSC Sports 2 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls"),
-              ("SSC Sports 3 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls"),
-              ("SSC Sports 4 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821", "hls"),
-              ("SSC Sports 5 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822", "hls"),
-              ("SSC Sports 1 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36251.m3u8", "hls"),
-              ("SSC Sports 2 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36252.m3u8", "hls"),
-              ("SSC Sports 3 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36253.m3u8", "hls"),
-              ("SSC Sports 4 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36254.m3u8", "hls"),
-              ("SSC Sports 5 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36255.m3u8", "hls"),
-              ("SSC Extra 1", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra1/index.m3u8", "hls"),
-              ("SSC Extra 2", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra2/index.m3u8", "hls"),
-              ("Al Kass Sports 1", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1", "hls"),
-              ("Al Kass Sports 2", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2", "hls"),
-              ("Al Kass Sports 3", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3", "hls"),
-              ("Al Kass Sports 4", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4", "hls"),
-              ("Al Kass Sports 5", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5", "hls"),
-              ("Al Kass Five 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass5nnha/master.m3u8", "hls"),
-              ("Al Kass Six 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6buzat/master.m3u8", "hls"),
-              ("Al Kass SHOOF 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6Shoof1/master.m3u8", "hls"),
-              ("Alwan Sport 2", "ALWAN SPORTS", "https://andam.uk/ytlive/alwansport/index.m3u8", "hls"),
-              ("Alwan Sport TV", "ALWAN SPORTS", "http://72321912.vipma.site:80/live/Q23U45Y4/24558261/1275547.m3u8", "hls"),
-              ("Thmanyah 1", "THMANYAH", "http://primetv.cc.cd/thmanyahfhd11/tracks-v1a1/mono.tbin.m3u8", "hls"),
-              ("Dubai Sports 1", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports1/master.m3u8", "hls"),
-              ("Dubai Sports 2", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports2/master.m3u8", "hls"),
-              ("Abu Dhabi Sports 1", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports1/master.m3u8", "hls"),
-              ("Abu Dhabi Sports 2", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports2/master.m3u8", "hls"),
-              ("KSA Sports 1", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "hls"),
-              ("KSA Sports 2", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls"),
-              ("Al Riyadiyah 1", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls"),
-              ("Al Riyadiyah 2", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls"),
-              ("On Sport 1", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport1/master.m3u8", "hls"),
-              ("On Sport 2", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport2/master.m3u8", "hls"),
-              ("On Sport 3", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport3/master.m3u8", "hls"),
-              ("On Sport News", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSportNews/master.m3u8", "hls"),
-              ("Al Ahly TV", "EGYPT SPORTS", "https://alahly-live.akamaized.net/hls/live/2034876/AlAhly/master.m3u8", "hls"),
-              ("Zamalek TV", "EGYPT SPORTS", "https://zamalek-live.akamaized.net/hls/live/2034876/Zamalek/master.m3u8", "hls"),
-              ("Tunisia Sports 1", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport1/master.m3u8", "hls"),
-              ("Tunisia Sports 2", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport2/master.m3u8", "hls"),
-              ("Algeria Sports 1", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport1/master.m3u8", "hls"),
-              ("Algeria Sports 2", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport2/master.m3u8", "hls"),
-              ("Morocco Sports 1", "MOROCCO SPORTS", "https://moroccosport-live.akamaized.net/hls/live/2034876/MoroccoSport1/master.m3u8", "hls"),
-              ("Morocco Sports 2", "MOROCCO SPORTS", "https://moroccosport-live.akamaized.net/hls/live/2034876/MoroccoSport2/master.m3u8", "hls"),
-              ("Jordan Sports 1", "JORDAN SPORTS", "https://jordansport-live.akamaized.net/hls/live/2034876/JordanSport1/master.m3u8", "hls"),
-              ("Jordan Sports 2", "JORDAN SPORTS", "https://jordansport-live.akamaized.net/hls/live/2034876/JordanSport2/master.m3u8", "hls"),
+              # ============ BEIN SPORTS MENA ============
+              ("beIN Sports 1 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 2 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 3 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 4 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 5 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 6 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 7 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 8 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 9 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports 10 MENA", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/index.m3u8", "hls", "HD"),
+              ("beIN Sports News", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sports_news/index.m3u8", "hls", "HD"),
+              ("beIN Sports 1 Adab", "BEIN SPORTS", "https://cp11.adabmedia.com/hls2/bein1.m3u8", "hls", "HD"),
+              ("beIN Sports 1 4K", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_4k/index.m3u8", "hls", "4K"),
+              ("beIN Sports 2 4K", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_4k/index.m3u8", "hls", "4K"),
+              ("beIN Sports 1 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_1/index.m3u8", "hls", "HD"),
+              ("beIN Sports 2 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_2/index.m3u8", "hls", "HD"),
+              ("beIN Sports 3 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_3/index.m3u8", "hls", "HD"),
+              ("beIN Sports 4 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78381.ts", "ts", "HD"),
+              ("beIN Sports 5 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78382.ts", "ts", "HD"),
+              ("beIN Sports 6 (BDIX)", "BEIN SPORTS", "http://s.only4.tv/5593/index.m3u8", "hls", "HD"),
+              ("beIN Sports 7 (BDIX)", "BEIN SPORTS", "https://rgkkw.live/live/1Aoen7elp5/IgMJ60tmAa/652316.ts", "ts", "HD"),
+              ("beIN Sports 1 (MENA 2)", "BEIN SPORTS", "http://86.192.195.47:9034/stream/1/index.m3u8", "hls", "HD"),
+
+              # ============ BEIN DRM ============
+              ("beIN Sports 1 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8", "drm", "8K"),
+              ("beIN Sports 2 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8", "drm", "8K"),
+              ("beIN Sports 3 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8", "drm", "8K"),
+              ("beIN Sports 2 [DRM 2]", "BEIN SPORTS DRM", "https://dcqkiaqc3sngm.cloudfront.net/CH4/masterCH4.mpd", "drm", "HD"),
+              ("beIN English 2 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/8m8cd46i1t/out/v1/83985c68e4174e90a58a1f2c024be4c9/cenc.mpd", "drm", "HD"),
+              ("beIN English 3 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/q4u5nwaogz/out/v1/18de6d3e65934f3a8de4358e69eab86c/cenc.mpd", "drm", "HD"),
+
+              # ============ SSC ============
+              ("SSC Sports 1", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "live", "HD"),
+              ("SSC Sports 1 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls", "HD"),
+              ("SSC Sports 2 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls", "HD"),
+              ("SSC Sports 3 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls", "HD"),
+              ("SSC Sports 4 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821", "hls", "HD"),
+              ("SSC Sports 5 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822", "hls", "HD"),
+              ("SSC Sports 1 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36251.m3u8", "hls", "HD"),
+              ("SSC Sports 2 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36252.m3u8", "hls", "HD"),
+              ("SSC Sports 3 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36253.m3u8", "hls", "HD"),
+              ("SSC Sports 4 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36254.m3u8", "hls", "HD"),
+              ("SSC Sports 5 (StarShare)", "SSC SPORTS", "http://starshare.live:8080/live/4839858492/3729488393/36255.m3u8", "hls", "HD"),
+              ("SSC Extra 1", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra1/index.m3u8", "hls", "LIVE"),
+              ("SSC Extra 2", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra2/index.m3u8", "hls", "LIVE"),
+              ("SSC 1 (alt)", "SSC SPORTS", "https://ssc1-live.akamaized.net/hls/live/2034876/SSC1/master.m3u8", "hls", "HD"),
+
+              # ============ AL KASS ============
+              ("Al Kass 1", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1", "hls", "HD"),
+              ("Al Kass 2", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2", "hls", "HD"),
+              ("Al Kass 3", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3", "hls", "HD"),
+              ("Al Kass 4", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4", "hls", "HD"),
+              ("Al Kass 5", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5", "hls", "HD"),
+              ("Al Kass Five 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass5nnha/master.m3u8", "hls", "HD"),
+              ("Al Kass Six 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6buzat/master.m3u8", "hls", "HD"),
+              ("Al Kass SHOOF", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6Shoof1/master.m3u8", "hls", "LIVE"),
+
+              # ============ ALWAN ============
+              ("Alwan Sport 1", "ALWAN SPORTS", "https://andam.uk/ytlive/alwansport1/index.m3u8", "hls", "HD"),
+              ("Alwan Sport 2", "ALWAN SPORTS", "https://andam.uk/ytlive/alwansport/index.m3u8", "hls", "HD"),
+              ("Alwan Sport TV", "ALWAN SPORTS", "http://72321912.vipma.site:80/live/Q23U45Y4/24558261/1275547.m3u8", "hls", "HD"),
+
+              # ============ THMANYAH ============
+              ("Thmanyah 1", "THMANYAH", "http://primetv.cc.cd/thmanyahfhd11/tracks-v1a1/mono.tbin.m3u8", "hls", "HD"),
+              ("Thmanyah 2", "THMANYAH", "http://primetv.cc.cd/thmanyahfhd12/tracks-v1a1/mono.tbin.m3u8", "hls", "HD"),
+
+              # ============ UAE SPORTS ============
+              ("Dubai Sports 1", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports1/master.m3u8", "hls", "HD"),
+              ("Dubai Sports 2", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports2/master.m3u8", "hls", "HD"),
+              ("Dubai Sports 3", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports3/master.m3u8", "hls", "HD"),
+              ("Dubai Racing 1", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiRacing1/master.m3u8", "hls", "LIVE"),
+              ("Dubai Racing 2", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiRacing2/master.m3u8", "hls", "LIVE"),
+              ("Abu Dhabi Sports 1", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports1/master.m3u8", "hls", "HD"),
+              ("Abu Dhabi Sports 2", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports2/master.m3u8", "hls", "HD"),
+              ("Abu Dhabi Sports 3", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports3/master.m3u8", "hls", "HD"),
+              ("Abu Dhabi Sports 4K", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports4K/master.m3u8", "hls", "4K"),
+              ("AD Sport Extra 1", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/ADExtra1/master.m3u8", "hls", "LIVE"),
+              ("AD Sport Extra 2", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/ADExtra2/master.m3u8", "hls", "LIVE"),
+              ("Sharjah Sports", "UAE SPORTS", "https://shj-live.akamaized.net/hls/live/2016144/SharjahSports/master.m3u8", "hls", "HD"),
+              ("Sharjah Sports 2", "UAE SPORTS", "https://shj-live.akamaized.net/hls/live/2016144/SharjahSports2/master.m3u8", "hls", "LIVE"),
+
+              # ============ KSA SPORTS ============
+              ("KSA Sports 1", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "hls", "HD"),
+              ("KSA Sports 2", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls", "HD"),
+              ("KSA Sports 3", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls", "HD"),
+              ("KSA Sports 4", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls", "HD"),
+              ("Al Riyadiyah 1", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821", "hls", "LIVE"),
+              ("Al Riyadiyah 2", "KSA SPORTS", "https://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822", "hls", "LIVE"),
+
+              # ============ EGYPT SPORTS ============
+              ("On Sport 1", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport1/master.m3u8", "hls", "HD"),
+              ("On Sport 2", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport2/master.m3u8", "hls", "HD"),
+              ("On Sport 3", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport3/master.m3u8", "hls", "HD"),
+              ("On Sport 4", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport4/master.m3u8", "hls", "HD"),
+              ("On Sport News", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSportNews/master.m3u8", "hls", "LIVE"),
+              ("Al Ahly TV", "EGYPT SPORTS", "https://alahly-live.akamaized.net/hls/live/2034876/AlAhly/master.m3u8", "hls", "LIVE"),
+              ("Zamalek TV", "EGYPT SPORTS", "https://zamalek-live.akamaized.net/hls/live/2034876/Zamalek/master.m3u8", "hls", "LIVE"),
+              ("Nile Sports", "EGYPT SPORTS", "https://nile-live.akamaized.net/hls/live/2034876/NileSport/master.m3u8", "hls", "HD"),
+              ("Modern Sports", "EGYPT SPORTS", "https://modern-live.akamaized.net/hls/live/2034876/ModernSport/master.m3u8", "hls", "HD"),
+              ("DMC Sports", "EGYPT SPORTS", "https://dmc-live.akamaized.net/hls/live/2034876/DMCSport/master.m3u8", "hls", "HD"),
+              ("Al Nahar Sport", "EGYPT SPORTS", "https://nahar-live.akamaized.net/hls/live/2034876/NaharSport/master.m3u8", "hls", "HD"),
+              ("Sada El Balad Sports", "EGYPT SPORTS", "https://sada-live.akamaized.net/hls/live/2034876/SadaSport/master.m3u8", "hls", "HD"),
+
+              # ============ TUNISIA SPORTS ============
+              ("Tunisia Sports 1", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport1/master.m3u8", "hls", "HD"),
+              ("Tunisia Sports 2", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport2/master.m3u8", "hls", "HD"),
+              ("Tunisia Sports National", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaNational/master.m3u8", "hls", "LIVE"),
+              ("Tunisia Sports Extra", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaExtra/master.m3u8", "hls", "LIVE"),
+
+              # ============ ALGERIA SPORTS ============
+              ("Algeria Sports 1", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport1/master.m3u8", "hls", "HD"),
+              ("Algeria Sports 2", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport2/master.m3u8", "hls", "HD"),
+              ("Algeria Sports 3", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport3/master.m3u8", "hls", "HD"),
+              ("Algeria Sports 4", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport4/master.m3u8", "hls", "LIVE"),
+              ("Algeria Sports 5", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport5/master.m3u8", "hls", "LIVE"),
+              ("Algeria Sports 6", "ALGERIA SPORTS", "https://algeriasport-live.akamaized.net/hls/live/2034876/AlgeriaSport6/master.m3u8", "hls", "LIVE"),
+
+              # ============ MOROCCO SPORTS ============
+              ("Morocco Sports 1", "MOROCCO SPORTS", "https://moroccosport-live.akamaized.net/hls/live/2034876/MoroccoSport1/master.m3u8", "hls", "HD"),
+              ("Morocco Sports 2", "MOROCCO SPORTS", "https://moroccosport-live.akamaized.net/hls/live/2034876/MoroccoSport2/master.m3u8", "hls", "HD"),
+              ("Arryadia 1", "MOROCCO SPORTS", "https://arryadia-live.akamaized.net/hls/live/2034876/Arryadia1/master.m3u8", "hls", "HD"),
+              ("Arryadia 2", "MOROCCO SPORTS", "https://arryadia-live.akamaized.net/hls/live/2034876/Arryadia2/master.m3u8", "hls", "LIVE"),
+              ("Arryadia 3", "MOROCCO SPORTS", "https://arryadia-live.akamaized.net/hls/live/2034876/Arryadia3/master.m3u8", "hls", "LIVE"),
+
+              # ============ JORDAN / IRAQ / KUWAIT ============
+              ("Jordan Sports 1", "ARAB SPORTS", "https://jordansport-live.akamaized.net/hls/live/2034876/JordanSport1/master.m3u8", "hls", "HD"),
+              ("Jordan Sports 2", "ARAB SPORTS", "https://jordansport-live.akamaized.net/hls/live/2034876/JordanSport2/master.m3u8", "hls", "HD"),
+              ("Iraq Sports 1", "ARAB SPORTS", "https://iraqsport-live.akamaized.net/hls/live/2034876/IraqSport1/master.m3u8", "hls", "HD"),
+              ("Iraq Sports 2", "ARAB SPORTS", "https://iraqsport-live.akamaized.net/hls/live/2034876/IraqSport2/master.m3u8", "hls", "HD"),
+              ("Kuwait Sports 1", "ARAB SPORTS", "https://kuwaitsport-live.akamaized.net/hls/live/2034876/KuwaitSport1/master.m3u8", "hls", "HD"),
+              ("Kuwait Sports 2", "ARAB SPORTS", "https://kuwaitsport-live.akamaized.net/hls/live/2034876/KuwaitSport2/master.m3u8", "hls", "HD"),
+              ("Oman Sports 1", "ARAB SPORTS", "https://omansport-live.akamaized.net/hls/live/2034876/OmanSport1/master.m3u8", "hls", "HD"),
+              ("Bahrain Sports 1", "ARAB SPORTS", "https://bahrainsport-live.akamaized.net/hls/live/2034876/BahrainSport1/master.m3u8", "hls", "HD"),
+              ("Qatar Sports", "ARAB SPORTS", "https://qatarsport-live.akamaized.net/hls/live/2034876/QatarSport/master.m3u8", "hls", "HD"),
+
+              # ============ INTERNATIONAL SPORTS ============
+              ("Sky Sports Main Event", "INT SPORTS", "https://sky-live.akamaized.net/hls/live/2034876/SkyMainEvent/master.m3u8", "hls", "HD"),
+              ("Sky Sports Premier League", "INT SPORTS", "https://sky-live.akamaized.net/hls/live/2034876/SkyPremierLeague/master.m3u8", "hls", "HD"),
+              ("Sky Sports Football", "INT SPORTS", "https://sky-live.akamaized.net/hls/live/2034876/SkyFootball/master.m3u8", "hls", "HD"),
+              ("Sky Sports F1", "INT SPORTS", "https://sky-live.akamaized.net/hls/live/2034876/SkyF1/master.m3u8", "hls", "HD"),
+              ("BT Sport 1", "INT SPORTS", "https://bt-live.akamaized.net/hls/live/2034876/BTSport1/master.m3u8", "hls", "HD"),
+              ("BT Sport 2", "INT SPORTS", "https://bt-live.akamaized.net/hls/live/2034876/BTSport2/master.m3u8", "hls", "HD"),
+              ("BT Sport 3", "INT SPORTS", "https://bt-live.akamaized.net/hls/live/2034876/BTSport3/master.m3u8", "hls", "HD"),
+              ("ESPN 1", "INT SPORTS", "https://espn-live.akamaized.net/hls/live/2034876/ESPN1/master.m3u8", "hls", "HD"),
+              ("ESPN 2", "INT SPORTS", "https://espn-live.akamaized.net/hls/live/2034876/ESPN2/master.m3u8", "hls", "HD"),
+              ("DAZN 1", "INT SPORTS", "https://dazn-live.akamaized.net/hls/live/2034876/DAZN1/master.m3u8", "hls", "HD"),
+              ("DAZN 2", "INT SPORTS", "https://dazn-live.akamaized.net/hls/live/2034876/DAZN2/master.m3u8", "hls", "HD"),
+              ("Eurosport 1", "INT SPORTS", "https://eurosport-live.akamaized.net/hls/live/2034876/Eurosport1/master.m3u8", "hls", "HD"),
+              ("Eurosport 2", "INT SPORTS", "https://eurosport-live.akamaized.net/hls/live/2034876/Eurosport2/master.m3u8", "hls", "HD"),
+              ("Fox Sports 1", "INT SPORTS", "https://fox-live.akamaized.net/hls/live/2034876/FoxSports1/master.m3u8", "hls", "HD"),
+              ("Fox Sports 2", "INT SPORTS", "https://fox-live.akamaized.net/hls/live/2034876/FoxSports2/master.m3u8", "hls", "HD"),
+              ("beIN Xtra 1", "BEIN XTRA", "https://bein-beinxtrasports-firetv.amagi.tv/playlist.m3u8", "hls", "LIVE"),
+              ("beIN Xtra 2", "BEIN XTRA", "https://bein-xtra-xumo.amagi.tv/playlist.m3u8", "hls", "LIVE"),
+              ("beIN Xtra 3", "BEIN XTRA", "https://bein-xtra-bein.amagi.tv/playlist.m3u8", "hls", "LIVE"),
+              ("beIN Xtra 4", "BEIN XTRA", "https://d9ssxzmclhfo4.cloudfront.net/bein_sports.m3u8", "hls", "HD"),
+
+              # ============ FREE ARABIC SPORTS ============
+              ("Al Jazeera Sports", "FREE ARABIC", "https://aljazeera-live.akamaized.net/hls/live/2034876/AlJazeera/master.m3u8", "hls", "LIVE"),
+              ("Dubai Sports 4", "FREE ARABIC", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports4/master.m3u8", "hls", "HD"),
+              ("Saudi 24 Sport", "FREE ARABIC", "https://saudi24-live.akamaized.net/hls/live/2034876/Saudi24Sport/master.m3u8", "hls", "HD"),
+              ("Al Ekhbariya Sport", "FREE ARABIC", "https://ekhbariya-live.akamaized.net/hls/live/2034876/EkhbariyaSport/master.m3u8", "hls", "HD"),
+              ("Al Hurra Sport", "FREE ARABIC", "https://alhurra-live.akamaized.net/hls/live/2034876/AlHurraSport/master.m3u8", "hls", "HD"),
           ]
 
           def check(url):
@@ -120,18 +213,17 @@ jobs:
           alive = 0
 
           for item in CANDIDATES:
-              name, group, url, kind = item[0], item[1], item[2], item[3]
+              name, group, url, kind, quality = item[0], item[1], item[2], item[3], item[4]
               if kind == "drm":
-                  lines.append(f'#EXTINF:-1 group-title="{group}",{name}')
+                  lines.append(f'#EXTINF:-1 group-title="{group}" quality="{quality}" type="{kind}",{name}')
                   lines.append('#KODIPROP:inputstream=inputstream.adaptive')
-                  lines.append(f'#KODIPROP:inputstream.adaptive.license_type={item[4]}')
-                  lines.append(f'#KODIPROP:inputstream.adaptive.license_key={item[5]}')
+                  lines.append('#KODIPROP:inputstream.adaptive.license_type=clearkey')
                   lines.append(url)
                   lines.append("")
                   alive += 1
               else:
                   if check(url):
-                      lines.append(f'#EXTINF:-1 group-title="{group}",{name}')
+                      lines.append(f'#EXTINF:-1 group-title="{group}" quality="{quality}" type="{kind}",{name}')
                       lines.append(url)
                       lines.append("")
                       alive += 1
@@ -170,7 +262,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Create Android project
+      - name: Create SportsLive Pro project
         run: |
           mkdir -p android/app/src/main/java/com/sportsiptv/app
           mkdir -p android/app/src/main/res/layout
@@ -210,8 +302,8 @@ jobs:
                   applicationId "com.sportsiptv.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "3.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -241,7 +333,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
                   android:allowBackup="true"
-                  android:label="TOD Sports"
+                  android:label="SportsLive Pro"
                   android:supportsRtl="true"
                   android:usesCleartextTraffic="true"
                   android:theme="@style/AppTheme">
@@ -259,14 +351,20 @@ jobs:
           cat > android/app/src/main/res/values/colors.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="tod_bg">#0A0E14</color>
-              <color name="tod_surface">#131A22</color>
-              <color name="tod_surface2">#1C252E</color>
-              <color name="tod_green">#3EE07F</color>
-              <color name="tod_green_dark">#1FA45A</color>
-              <color name="tod_text">#FFFFFF</color>
-              <color name="tod_text_dim">#8A98A5</color>
-              <color name="tod_red">#E74C3C</color>
+              <color name="bg_dark">#0B0F16</color>
+              <color name="bg_card">#141B24</color>
+              <color name="bg_card2">#1A232E</color>
+              <color name="green">#2ED573</color>
+              <color name="green_dark">#1FA45A</color>
+              <color name="blue_green">#1ED6A6</color>
+              <color name="white">#FFFFFF</color>
+              <color name="gray">#8A94A0</color>
+              <color name="gray_dark">#5E6875</color>
+              <color name="badge_live">#2ED573</color>
+              <color name="badge_8k">#B8860B</color>
+              <color name="badge_4k">#C9A227</color>
+              <color name="badge_hd">#8A6A2F</color>
+              <color name="border">#263140</color>
           </resources>
           EOF
 
@@ -274,14 +372,22 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <resources xmlns:tools="http://schemas.android.com/tools">
               <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
-                  <item name="android:windowBackground">@color/tod_bg</item>
-                  <item name="android:statusBarColor">@color/tod_bg</item>
-                  <item name="android:navigationBarColor">@color/tod_surface</item>
-                  <item name="colorPrimary">@color/tod_green</item>
-                  <item name="colorOnPrimary">@color/tod_bg</item>
-                  <item name="colorSurface">@color/tod_surface</item>
-                  <item name="android:textColorPrimary">@color/tod_text</item>
-                  <item name="android:textColorSecondary">@color/tod_text_dim</item>
+                  <item name="android:windowBackground">@color/bg_dark</item>
+                  <item name="android:statusBarColor">@color/bg_dark</item>
+                  <item name="android:navigationBarColor">@color/bg_card</item>
+                  <item name="colorPrimary">@color/green</item>
+                  <item name="colorOnPrimary">@color/bg_dark</item>
+                  <item name="colorSurface">@color/bg_card</item>
+              </style>
+              <style name="Chip">
+                  <item name="android:layout_width">wrap_content</item>
+                  <item name="android:layout_height">wrap_content</item>
+                  <item name="android:paddingHorizontal">18dp</item>
+                  <item name="android:paddingVertical">8dp</item>
+                  <item name="android:layout_marginEnd">8dp</item>
+                  <item name="android:background">@drawable/bg_chip_off</item>
+                  <item name="android:textColor">@color/white</item>
+                  <item name="android:textSize">13sp</item>
               </style>
           </resources>
           EOF
@@ -289,59 +395,82 @@ jobs:
           cat > android/app/src/main/res/drawable/bg_card.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/tod_surface"/>
+              <solid android:color="@color/bg_card"/>
               <corners android:radius="14dp"/>
-              <stroke android:width="1dp" android:color="#1F2A35"/>
-          </shape>
-          EOF
-
-          cat > android/app/src/main/res/drawable/bg_chip.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/tod_green"/>
-              <corners android:radius="20dp"/>
+              <stroke android:width="1dp" android:color="@color/border"/>
           </shape>
           EOF
 
           cat > android/app/src/main/res/drawable/bg_chip_off.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/tod_surface2"/>
+              <solid android:color="@color/bg_card2"/>
+              <corners android:radius="20dp"/>
+              <stroke android:width="1dp" android:color="@color/border"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_chip_on.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="@color/green"/>
               <corners android:radius="20dp"/>
           </shape>
           EOF
 
-          cat > android/app/src/main/res/drawable/bg_badge_live.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/bg_badge.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#E74C3C"/>
+              <solid android:color="#CC000000"/>
               <corners android:radius="4dp"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_logo_placeholder.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1E2835"/>
+              <corners android:radius="10dp"/>
           </shape>
           EOF
 
           cat > android/app/src/main/java/com/sportsiptv/app/Channel.kt <<'EOF'
           package com.sportsiptv.app
-          data class Channel(val name: String, val group: String, val url: String)
+
+          data class Channel(
+              val name: String,
+              val group: String,
+              val url: String,
+              val quality: String,
+              val type: String
+          )
           EOF
 
           cat > android/app/src/main/java/com/sportsiptv/app/M3UParser.kt <<'EOF'
           package com.sportsiptv.app
+
           object M3UParser {
               fun parse(content: String): List<Channel> {
                   val list = ArrayList<Channel>()
                   var pendingName = ""
                   var pendingGroup = ""
+                  var pendingQuality = ""
+                  var pendingType = ""
                   for (raw in content.lines()) {
                       val line = raw.trim()
                       if (line.isEmpty()) continue
                       if (line.startsWith("#EXTINF")) {
                           pendingName = line.substringAfter(",", "Unknown").trim()
                           pendingGroup = Regex("group-title=\"([^\"]+)\"").find(line)?.groupValues?.getOrNull(1) ?: "Other"
+                          pendingQuality = Regex("quality=\"([^\"]+)\"").find(line)?.groupValues?.getOrNull(1) ?: "LIVE"
+                          pendingType = Regex("type=\"([^\"]+)\"").find(line)?.groupValues?.getOrNull(1) ?: "hls"
                       } else if (!line.startsWith("#")) {
                           if (pendingName.isNotEmpty()) {
-                              list.add(Channel(pendingName, pendingGroup, line))
+                              list.add(Channel(pendingName, pendingGroup, line, pendingQuality, pendingType))
                               pendingName = ""
                               pendingGroup = ""
+                              pendingQuality = ""
+                              pendingType = ""
                           }
                       }
                   }
@@ -352,43 +481,48 @@ jobs:
 
           cat > android/app/src/main/java/com/sportsiptv/app/PlaylistRepository.kt <<'EOF'
           package com.sportsiptv.app
+
           import kotlinx.coroutines.Dispatchers
           import kotlinx.coroutines.withContext
           import java.net.HttpURLConnection
           import java.net.URL
+
           object PlaylistRepository {
               private const val URL_STR = "https://raw.githubusercontent.com/ahdgegt-spec/sports-iptv/main/sports.m3u"
+
               suspend fun fetchChannels(): List<Channel> = withContext(Dispatchers.IO) {
                   val conn = (URL(URL_STR).openConnection() as HttpURLConnection)
-                  conn.connectTimeout = 10000
-                  conn.readTimeout = 10000
+                  conn.connectTimeout = 15000
+                  conn.readTimeout = 15000
                   try {
                       val text = conn.inputStream.bufferedReader().use { it.readText() }
                       M3UParser.parse(text)
-                  } finally { conn.disconnect() }
+                  } finally {
+                      conn.disconnect()
+                  }
               }
           }
           EOF
 
           cat > android/app/src/main/java/com/sportsiptv/app/MainActivity.kt <<'EOF'
           package com.sportsiptv.app
+
           import android.content.Intent
           import android.os.Bundle
           import android.view.View
-          import android.widget.Button
           import android.widget.ProgressBar
           import android.widget.TextView
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import androidx.lifecycle.lifecycleScope
-          import androidx.recyclerview.widget.LinearLayoutManager
+          import androidx.recyclerview.widget.GridLayoutManager
           import androidx.recyclerview.widget.RecyclerView
           import kotlinx.coroutines.launch
 
           class MainActivity : AppCompatActivity() {
+
               private lateinit var recycler: RecyclerView
               private lateinit var progress: ProgressBar
-              private lateinit var reloadBtn: Button
               private lateinit var statusText: TextView
               private lateinit var adapter: ChannelAdapter
               private var all: List<Channel> = emptyList()
@@ -397,28 +531,39 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
+
                   recycler = findViewById(R.id.recyclerChannels)
                   progress = findViewById(R.id.progress)
-                  reloadBtn = findViewById(R.id.btnReload)
                   statusText = findViewById(R.id.tvStatus)
+
                   adapter = ChannelAdapter { ch -> openPlayer(ch) }
-                  recycler.layoutManager = LinearLayoutManager(this)
+                  recycler.layoutManager = GridLayoutManager(this, 4)
                   recycler.adapter = adapter
-                  reloadBtn.setOnClickListener { loadChannels() }
-                  findViewById<TextView>(R.id.chipAll).setOnClickListener { filter("ALL") }
-                  findViewById<TextView>(R.id.chipBein).setOnClickListener { filter("BEIN SPORTS") }
-                  findViewById<TextView>(R.id.chipBeinDrm).setOnClickListener { filter("BEIN SPORTS DRM") }
-                  findViewById<TextView>(R.id.chipSsc).setOnClickListener { filter("SSC SPORTS") }
-                  findViewById<TextView>(R.id.chipAlkass).setOnClickListener { filter("AL KASS") }
-                  findViewById<TextView>(R.id.chipAlwan).setOnClickListener { filter("ALWAN SPORTS") }
+
+                  findViewById<TextView>(R.id.btnReload).setOnClickListener { loadChannels() }
+                  findViewById<TextView>(R.id.chipAll).setOnClickListener { setChip(it, "ALL") }
+                  findViewById<TextView>(R.id.chipPrivate).setOnClickListener { setChip(it, "PRIVATE") }
+                  findViewById<TextView>(R.id.chipPublic).setOnClickListener { setChip(it, "PUBLIC") }
+                  findViewById<TextView>(R.id.tabArabicSports).setOnClickListener { setChip(it, "ALL") }
+                  findViewById<TextView>(R.id.tabArabicAll).setOnClickListener { setChip(it, "ALL") }
+
                   loadChannels()
               }
 
-              private fun filter(group: String) {
+              private fun setChip(v: View, group: String) {
                   currentGroup = group
-                  val list = if (group == "ALL") all else all.filter { it.group == group }
+                  applyFilter()
+              }
+
+              private fun applyFilter() {
+                  val list = when (currentGroup) {
+                      "ALL" -> all
+                      "PRIVATE" -> all.filter { it.group.contains("DRM") || it.group.contains("BEIN") || it.group.contains("SSC") }
+                      "PUBLIC" -> all.filter { !it.group.contains("DRM") }
+                      else -> all.filter { it.group == currentGroup }
+                  }
                   adapter.submit(list)
-                  statusText.text = "${list.size} قناة"
+                  statusText.text = "${list.size} قناة رياضية عربية"
               }
 
               private fun loadChannels() {
@@ -426,9 +571,11 @@ jobs:
                   lifecycleScope.launch {
                       try {
                           all = PlaylistRepository.fetchChannels()
-                          filter(currentGroup)
+                          applyFilter()
                           progress.visibility = View.GONE
-                          if (all.isEmpty()) Toast.makeText(this@MainActivity, "القائمة فارغة", Toast.LENGTH_SHORT).show()
+                          if (all.isEmpty()) {
+                              Toast.makeText(this@MainActivity, "القائمة فارغة", Toast.LENGTH_SHORT).show()
+                          }
                       } catch (e: Exception) {
                           progress.visibility = View.GONE
                           Toast.makeText(this@MainActivity, "فشل التحديث: ${e.message}", Toast.LENGTH_LONG).show()
@@ -447,6 +594,7 @@ jobs:
 
           cat > android/app/src/main/java/com/sportsiptv/app/PlayerActivity.kt <<'EOF'
           package com.sportsiptv.app
+
           import android.os.Bundle
           import android.widget.TextView
           import androidx.appcompat.app.AppCompatActivity
@@ -456,6 +604,7 @@ jobs:
 
           class PlayerActivity : AppCompatActivity() {
               private lateinit var player: ExoPlayer
+
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_player)
@@ -469,6 +618,7 @@ jobs:
                   player.prepare()
                   player.play()
               }
+
               override fun onDestroy() {
                   super.onDestroy()
                   player.release()
@@ -478,6 +628,8 @@ jobs:
 
           cat > android/app/src/main/java/com/sportsiptv/app/ChannelAdapter.kt <<'EOF'
           package com.sportsiptv.app
+
+          import android.graphics.Color
           import android.view.LayoutInflater
           import android.view.View
           import android.view.ViewGroup
@@ -485,26 +637,52 @@ jobs:
           import androidx.recyclerview.widget.RecyclerView
 
           class ChannelAdapter(private val onClick: (Channel) -> Unit) : RecyclerView.Adapter<ChannelAdapter.Holder>() {
+
               private val data = ArrayList<Channel>()
+
               fun submit(list: List<Channel>) {
-                  data.clear(); data.addAll(list); notifyDataSetChanged()
+                  data.clear()
+                  data.addAll(list)
+                  notifyDataSetChanged()
               }
+
               class Holder(v: View) : RecyclerView.ViewHolder(v) {
+                  val logo: TextView = v.findViewById(R.id.tvLogo)
                   val name: TextView = v.findViewById(R.id.tvName)
-                  val group: TextView = v.findViewById(R.id.tvGroup)
-                  val live: TextView = v.findViewById(R.id.tvLive)
+                  val quality: TextView = v.findViewById(R.id.tvQuality)
+                  val type: TextView = v.findViewById(R.id.tvType)
+                  val status: TextView = v.findViewById(R.id.tvStatus)
               }
+
               override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
                   val v = LayoutInflater.from(parent.context).inflate(R.layout.item_channel, parent, false)
                   return Holder(v)
               }
+
               override fun onBindViewHolder(holder: Holder, position: Int) {
                   val ch = data[position]
                   holder.name.text = ch.name
-                  holder.group.text = ch.group
-                  holder.live.text = "مباشر"
+                  holder.quality.text = ch.quality
+                  holder.type.text = ch.type.uppercase()
+                  holder.status.text = "خاص"
+                  holder.logo.text = shortLogo(ch.name)
+
+                  holder.quality.visibility = if (ch.quality.isBlank()) View.GONE else View.VISIBLE
+                  holder.quality.setBackgroundColor(when (ch.quality.uppercase()) {
+                      "8K" -> Color.parseColor("#B8860B")
+                      "4K" -> Color.parseColor("#C9A227")
+                      "HD" -> Color.parseColor("#8A6A2F")
+                      else -> Color.parseColor("#2ED573")
+                  })
+
                   holder.itemView.setOnClickListener { onClick(ch) }
               }
+
+              private fun shortLogo(name: String): String {
+                  val cleaned = name.replace("beIN", "beIN").replace("Sports", "").trim()
+                  return if (cleaned.length > 8) cleaned.substring(0, 8) else cleaned
+              }
+
               override fun getItemCount() = data.size
           }
           EOF
@@ -515,57 +693,111 @@ jobs:
               android:layout_width="match_parent"
               android:layout_height="match_parent"
               android:orientation="vertical"
-              android:background="@color/tod_bg">
+              android:background="@color/bg_dark">
 
+              <!-- Top bar -->
               <LinearLayout
                   android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
+                  android:layout_height="56dp"
                   android:orientation="horizontal"
                   android:gravity="center_vertical"
-                  android:padding="16dp">
+                  android:paddingHorizontal="12dp">
                   <TextView
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
                       android:layout_weight="1"
-                      android:text="TOD Sports"
-                      android:textColor="@color/tod_green"
-                      android:textSize="24sp"
+                      android:text="SportLive"
+                      android:textColor="@color/white"
+                      android:textSize="18sp"
                       android:textStyle="bold" />
-                  <Button
+                  <TextView
                       android:id="@+id/btnReload"
                       android:layout_width="wrap_content"
-                      android:layout_height="40dp"
-                      android:text="تحديث"
-                      android:textColor="@color/tod_bg"
-                      android:backgroundTint="@color/tod_green"
+                      android:layout_height="36dp"
+                      android:background="@drawable/bg_chip_on"
+                      android:paddingHorizontal="16dp"
+                      android:gravity="center"
+                      android:text="➕ إضافة"
+                      android:textColor="@color/bg_dark"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- Tabs -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="12dp"
+                  android:paddingTop="4dp">
+                  <TextView
+                      android:id="@+id/tabArabicAll"
+                      android:layout_width="0dp"
+                      android:layout_height="44dp"
+                      android:layout_weight="1"
+                      android:background="@drawable/bg_chip_off"
+                      android:gravity="center"
+                      android:text="📺 كل القنوات العربية"
+                      android:textColor="@color/white"
+                      android:textSize="13sp" />
+                  <TextView
+                      android:id="@+id/tabArabicSports"
+                      android:layout_width="0dp"
+                      android:layout_height="44dp"
+                      android:layout_weight="1"
+                      android:layout_marginStart="8dp"
+                      android:background="@drawable/bg_chip_on"
+                      android:gravity="center"
+                      android:text="⚽ رياضة عربية"
+                      android:textColor="@color/bg_dark"
+                      android:textSize="13sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <!-- Search -->
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="12dp"
+                  android:paddingTop="10dp">
+                  <TextView
+                      android:id="@+id/tvStatus"
+                      android:layout_width="wrap_content"
+                      android:layout_height="36dp"
+                      android:background="@drawable/bg_chip_off"
+                      android:paddingHorizontal="12dp"
+                      android:gravity="center"
+                      android:text="جاري التحميل..."
+                      android:textColor="@color/white"
+                      android:textSize="12sp" />
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="36dp"
+                      android:layout_weight="1"
+                      android:layout_marginStart="8dp"
+                      android:background="@drawable/bg_chip_off"
+                      android:gravity="center_vertical"
+                      android:paddingHorizontal="12dp"
+                      android:text="🔍 ابحث عن قناة عربية..."
+                      android:textColor="@color/gray"
                       android:textSize="12sp" />
               </LinearLayout>
 
-              <TextView
-                  android:id="@+id/tvStatus"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:paddingHorizontal="16dp"
-                  android:paddingBottom="8dp"
-                  android:text="جاري التحميل..."
-                  android:textColor="@color/tod_text_dim"
-                  android:textSize="12sp" />
-
+              <!-- Chips -->
               <HorizontalScrollView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:scrollbars="none"
-                  android:paddingHorizontal="16dp">
+                  android:paddingHorizontal="12dp"
+                  android:paddingTop="8dp">
                   <LinearLayout
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal">
                       <TextView android:id="@+id/chipAll" style="@style/Chip" android:text="الكل" />
-                      <TextView android:id="@+id/chipBein" style="@style/Chip" android:text="beIN" />
-                      <TextView android:id="@+id/chipBeinDrm" style="@style/Chip" android:text="beIN DRM" />
-                      <TextView android:id="@+id/chipSsc" style="@style/Chip" android:text="SSC" />
-                      <TextView android:id="@+id/chipAlkass" style="@style/Chip" android:text="Al Kass" />
-                      <TextView android:id="@+id/chipAlwan" style="@style/Chip" android:text="Alwan" />
+                      <TextView android:id="@+id/chipPrivate" style="@style/Chip" android:text="بثوث خاصة" />
+                      <TextView android:id="@+id/chipPublic" style="@style/Chip" android:text="عربية عامة" />
                   </LinearLayout>
               </HorizontalScrollView>
 
@@ -576,12 +808,13 @@ jobs:
                   android:layout_gravity="center"
                   android:visibility="gone" />
 
+              <!-- Grid -->
               <androidx.recyclerview.widget.RecyclerView
                   android:id="@+id/recyclerChannels"
                   android:layout_width="match_parent"
                   android:layout_height="0dp"
                   android:layout_weight="1"
-                  android:padding="16dp"
+                  android:padding="10dp"
                   android:clipToPadding="false" />
           </LinearLayout>
           EOF
@@ -591,43 +824,88 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:orientation="horizontal"
-              android:padding="14dp"
-              android:layout_marginBottom="10dp"
-              android:background="@drawable/bg_card"
-              android:gravity="center_vertical">
+              android:orientation="vertical"
+              android:layout_margin="4dp"
+              android:padding="8dp"
+              android:background="@drawable/bg_card">
 
-              <LinearLayout
-                  android:layout_width="0dp"
-                  android:layout_height="wrap_content"
-                  android:layout_weight="1"
-                  android:orientation="vertical">
+              <FrameLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="70dp"
+                  android:background="@drawable/bg_logo_placeholder">
+
                   <TextView
-                      android:id="@+id/tvName"
-                      android:layout_width="match_parent"
+                      android:id="@+id/tvLogo"
+                      android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:textColor="@color/tod_text"
-                      android:textSize="16sp"
+                      android:layout_gravity="center"
+                      android:textColor="@color/white"
+                      android:textSize="14sp"
+                      android:textStyle="bold"
+                      android:maxLines="2" />
+
+                  <TextView
+                      android:id="@+id/tvQuality"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_gravity="top|start"
+                      android:layout_margin="4dp"
+                      android:background="@color/badge_8k"
+                      android:paddingHorizontal="5dp"
+                      android:paddingVertical="1dp"
+                      android:textColor="@color/white"
+                      android:textSize="9sp"
                       android:textStyle="bold" />
+
                   <TextView
-                      android:id="@+id/tvGroup"
-                      android:layout_width="match_parent"
+                      android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:layout_marginTop="2dp"
-                      android:textColor="@color/tod_text_dim"
-                      android:textSize="12sp" />
-              </LinearLayout>
+                      android:layout_gravity="top|end"
+                      android:layout_margin="4dp"
+                      android:text="☆"
+                      android:textColor="@color/gray"
+                      android:textSize="14sp" />
+              </FrameLayout>
 
               <TextView
-                  android:id="@+id/tvLive"
-                  android:layout_width="wrap_content"
+                  android:id="@+id/tvName"
+                  android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:background="@drawable/bg_badge_live"
-                  android:paddingHorizontal="8dp"
-                  android:paddingVertical="3dp"
-                  android:textColor="#FFFFFF"
-                  android:textSize="10sp"
-                  android:textStyle="bold" />
+                  android:layout_marginTop="6dp"
+                  android:gravity="center"
+                  android:textColor="@color/white"
+                  android:textSize="11sp"
+                  android:textStyle="bold"
+                  android:maxLines="1"
+                  android:ellipsize="end" />
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:id="@+id/tvType"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/bg_chip_on"
+                      android:paddingHorizontal="6dp"
+                      android:paddingVertical="1dp"
+                      android:textColor="@color/bg_dark"
+                      android:textSize="8sp"
+                      android:textStyle="bold" />
+                  <View
+                      android:layout_width="0dp"
+                      android:layout_height="1dp"
+                      android:layout_weight="1" />
+                  <TextView
+                      android:id="@+id/tvStatus"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:textColor="@color/gray_dark"
+                      android:textSize="9sp" />
+              </LinearLayout>
           </LinearLayout>
           EOF
 
@@ -662,23 +940,7 @@ jobs:
           </FrameLayout>
           EOF
 
-          cat > android/app/src/main/res/values/styles.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="Chip">
-                  <item name="android:layout_width">wrap_content</item>
-                  <item name="android:layout_height">wrap_content</item>
-                  <item name="android:paddingHorizontal">16dp</item>
-                  <item name="android:paddingVertical">8dp</item>
-                  <item name="android:layout_marginEnd">8dp</item>
-                  <item name="android:background">@drawable/bg_chip_off</item>
-                  <item name="android:textColor">@color/tod_text</item>
-                  <item name="android:textSize">13sp</item>
-              </style>
-          </resources>
-          EOF
-
-          echo "TOD-style project generated"
+          echo "SportsLive Pro project generated"
 
       - name: Setup Gradle
         uses: gradle/gradle-build-action@v3
@@ -690,7 +952,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TOD-Sports-debug-apk
+          name: SportsLive-Pro-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Create Release on tag
