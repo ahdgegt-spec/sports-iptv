@@ -1,4 +1,4 @@
-name: Build TOD-Style Sports APK
+name: Build TOD-Style Sports APK v4
 
 on:
   schedule:
@@ -15,213 +15,142 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Generate sports.m3u (multi-quality forced)
-        env:
-          CUSTOM_URLS: ${{ github.event.inputs.custom_urls }}
+      - name: Generate sports.m3u
+        env: { CUSTOM_URLS: '${{ github.event.inputs.custom_urls }}' }
         run: |
           python - <<'PYEOF'
-          import urllib.request, re, os, json
+          import urllib.request, re, os
           from datetime import datetime, timezone
           from concurrent.futures import ThreadPoolExecutor
           from urllib.parse import urlparse
 
-          USER_AGENT = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
-          TIMEOUT = 8
-          QUALITIES = ["1080p", "720p", "480p", "SD"]
+          UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
+          TO = 8
+          Q = ["1080p","720p","480p","SD"]
 
-          # (name, group, url, kind, [drm_type, drm_key], logo)
           CANDIDATES = [
-              ("beIN Sports 1", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 2", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 3", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 4", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 5", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 6", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 7", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 8", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 9", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 10", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports News", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sports_news/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 1 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_1/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 2 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_2/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 3 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_3/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 1 MENA", "BEIN SPORTS", "http://86.192.195.47:9034/stream/1/index.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 1 Adab", "BEIN SPORTS", "https://cp11.adabmedia.com/hls2/bein1.m3u8", "hls", None, "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 1 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8", "drm", ["clearkey", "323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4"], "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 2 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8", "drm", ["clearkey", "9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508"], "https://i.imgur.com/8QxHq7d.png"),
-              ("beIN Sports 3 [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8", "drm", ["clearkey", "124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041"], "https://i.imgur.com/8QxHq7d.png"),
-              ("SSC Sports 1", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Sports 1 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Sports 2 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Sports 3 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Sports 4 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Sports 5 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Extra 1", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra1/index.m3u8", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("SSC Extra 2", "SSC SPORTS", "https://d36d0q6g5m6c5f.cloudfront.net/sscextra2/index.m3u8", "hls", None, "https://i.imgur.com/3xJqZ8L.png"),
-              ("Al Kass Sports 1", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Sports 2", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Sports 3", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Sports 4", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Sports 5", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Five 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass5nnha/master.m3u8", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Al Kass Six 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6buzat/master.m3u8", "hls", None, "https://i.imgur.com/5K9sY2m.png"),
-              ("Alwan Sport 2", "ALWAN SPORTS", "https://andam.uk/ytlive/alwansport/index.m3u8", "hls", None, "https://i.imgur.com/9dJkX1n.png"),
-              ("Alwan Sport TV", "ALWAN SPORTS", "http://72321912.vipma.site:80/live/Q23U45Y4/24558261/1275547.m3u8", "hls", None, "https://i.imgur.com/9dJkX1n.png"),
-              ("Dubai Sports 1", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports1/master.m3u8", "hls", None, "https://i.imgur.com/2rT8pQw.png"),
-              ("Dubai Sports 2", "UAE SPORTS", "https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports2/master.m3u8", "hls", None, "https://i.imgur.com/2rT8pQw.png"),
-              ("Abu Dhabi Sports 1", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports1/master.m3u8", "hls", None, "https://i.imgur.com/2rT8pQw.png"),
-              ("Abu Dhabi Sports 2", "UAE SPORTS", "https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports2/master.m3u8", "hls", None, "https://i.imgur.com/2rT8pQw.png"),
-              ("On Sport 1", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport1/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("On Sport 2", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport2/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("On Sport 3", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSport3/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("On Sport News", "EGYPT SPORTS", "https://onsport-live.akamaized.net/hls/live/2034876/OnSportNews/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("Al Ahly TV", "EGYPT SPORTS", "https://alahly-live.akamaized.net/hls/live/2034876/AlAhly/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("Zamalek TV", "EGYPT SPORTS", "https://zamalek-live.akamaized.net/hls/live/2034876/Zamalek/master.m3u8", "hls", None, "https://i.imgur.com/7vW2cBq.png"),
-              ("Tunisia Sports 1", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport1/master.m3u8", "hls", None, "https://i.imgur.com/4hN8kDv.png"),
-              ("Tunisia Sports 2", "TUNISIA SPORTS", "https://tunisiasport-live.akamaized.net/hls/live/2034876/TunisiaSport2/master.m3u8", "hls", None, "https://i.imgur.com/4hN8kDv.png"),
+              ("beIN Sports 1","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 2","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_2_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 3","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 4","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 5","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 6","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 7","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 8","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 9","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_9_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports 10","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_10_fhd/index.m3u8","hls",None,""),
+              ("beIN Sports News","BEIN SPORTS","http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sports_news/index.m3u8","hls",None,""),
+              ("beIN Sports 1 Adab","BEIN SPORTS","https://cp11.adabmedia.com/hls2/bein1.m3u8","hls",None,""),
+              ("beIN Sports 1 [DRM]","BEIN SPORTS DRM","http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8","drm",["clearkey","323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4"],""),
+              ("beIN Sports 2 [DRM]","BEIN SPORTS DRM","http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8","drm",["clearkey","9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508"],""),
+              ("beIN Sports 3 [DRM]","BEIN SPORTS DRM","http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8","drm",["clearkey","124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041"],""),
+              ("SSC Sports 1","SSC SPORTS","http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816","hls",None,""),
+              ("SSC Sports 2","SSC SPORTS","http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819","hls",None,""),
+              ("SSC Sports 3","SSC SPORTS","http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820","hls",None,""),
+              ("SSC Sports 4","SSC SPORTS","http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821","hls",None,""),
+              ("SSC Sports 5","SSC SPORTS","http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822","hls",None,""),
+              ("SSC Extra 1","SSC SPORTS","https://d36d0q6g5m6c5f.cloudfront.net/sscextra1/index.m3u8","hls",None,""),
+              ("Al Kass 1","AL KASS","http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1","hls",None,""),
+              ("Al Kass 2","AL KASS","http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2","hls",None,""),
+              ("Al Kass 3","AL KASS","http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3","hls",None,""),
+              ("Al Kass 4","AL KASS","http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4","hls",None,""),
+              ("Al Kass 5","AL KASS","http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5","hls",None,""),
+              ("Dubai Sports 1","UAE SPORTS","https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports1/master.m3u8","hls",None,""),
+              ("Dubai Sports 2","UAE SPORTS","https://dubai-live.akamaized.net/hls/live/2016144/DubaiSports2/master.m3u8","hls",None,""),
+              ("Abu Dhabi Sports 1","UAE SPORTS","https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports1/master.m3u8","hls",None,""),
+              ("Abu Dhabi Sports 2","UAE SPORTS","https://admn-live.akamaized.net/hls/live/2016485/AbuDhabiSports2/master.m3u8","hls",None,""),
+              ("On Sport 1","EGYPT SPORTS","https://onsport-live.akamaized.net/hls/live/2034876/OnSport1/master.m3u8","hls",None,""),
+              ("On Sport 2","EGYPT SPORTS","https://onsport-live.akamaized.net/hls/live/2034876/OnSport2/master.m3u8","hls",None,""),
+              ("Al Ahly TV","EGYPT SPORTS","https://alahly-live.akamaized.net/hls/live/2034876/AlAhly/master.m3u8","hls",None,""),
+              ("Zamalek TV","EGYPT SPORTS","https://zamalek-live.akamaized.net/hls/live/2034876/Zamalek/master.m3u8","hls",None,""),
+              ("Alwan Sport 2","ALWAN","https://andam.uk/ytlive/alwansport/index.m3u8","hls",None,""),
           ]
 
-          # ---------- إضافة الروابط المخصصة ----------
-          def parse_custom(raw):
-              out = []
-              for line in (raw or "").splitlines():
-                  u = line.strip()
-                  if not u: continue
-                  out.append((auto_name(u), "CUSTOM", u, detect_kind(u), None, placeholder_logo()))
-              return out
-
-          def detect_kind(url):
-              low = url.lower()
-              if low.endswith(".mpd"): return "dash"
-              if ".m3u8" in low or "master" in low or "index" in low: return "hls"
-              if low.endswith(".ts"): return "ts"
-              if low.endswith(".mp4") or low.endswith(".mkv"): return "mp4"
-              if low.startswith("rtmp"): return "rtmp"
+          def detect_kind(u):
+              l=u.lower()
+              if l.endswith(".mpd"): return "dash"
+              if ".m3u8" in l or "master" in l or "index" in l: return "hls"
+              if l.endswith(".ts"): return "ts"
+              if l.endswith(".mp4") or l.endswith(".mkv") or l.endswith(".webm"): return "mp4"
+              if l.startswith("rtmp"): return "rtmp"
+              if l.startswith("rtsp"): return "rtsp"
+              if l.startswith("udp://") or l.startswith("rtp://"): return "udp"
               return "hls"
 
-          def auto_name(url):
-              p = urlparse(url)
-              seg = [s for s in p.path.split("/") if s]
-              name = seg[-2] if len(seg) >= 2 else (seg[-1] if seg else p.hostname or "Channel")
-              return re.sub(r'[_\-]+', ' ', name).title()
+          def auto_name(u):
+              p=urlparse(u)
+              seg=[s for s in p.path.split("/") if s]
+              base=seg[-2] if len(seg)>=2 else (seg[-1] if seg else (p.hostname or "Channel"))
+              base=re.sub(r'\.(m3u8|mpd|ts|mp4|mkv|webm)$','',base,flags=re.I)
+              return re.sub(r'[_\-]+',' ',base).title() or "Channel"
 
-          def placeholder_logo():
-              return "https://raw.githubusercontent.com/ahdgegt-spec/sports-iptv/main/logo_placeholder.png"
+          def parse_custom(raw):
+              out=[]
+              for line in (raw or "").splitlines():
+                  u=line.strip()
+                  if not u: continue
+                  out.append((auto_name(u),"MY CHANNELS",u,detect_kind(u),None,""))
+              return out
 
-          # ---------- فحص ----------
-          def check(url, kind):
-              if kind in ("drm", "dash", "rtmp"): return True  # لا نفحص DRM/DASH/RTMP
-              req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+          def check(u,k):
+              if k in ("drm","dash","rtmp","rtsp","udp","mp4"): return True
               try:
-                  with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                      if r.status != 200: return False
-                      head = r.read(512).decode("utf-8", errors="ignore")
-                      return ("#EXTM3U" in head or "#EXT-X-" in head or len(head) > 16)
-              except Exception:
-                  return False
+                  req=urllib.request.Request(u,headers={"User-Agent":UA})
+                  with urllib.request.urlopen(req,timeout=TO) as r:
+                      if r.status!=200: return False
+                      h=r.read(512).decode("utf-8","ignore")
+                      return ("#EXTM3U" in h or "#EXT-X-" in h or len(h)>16)
+              except Exception: return False
 
-          # ---------- توليد دقات متعددة إجبارياً ----------
-          def force_multiquality(url, kind, base_name, logo, group):
-              """
-              نُخرج قائمة صفوف متعددة الدقات لكل قناة:
-              1080p / 720p / 480p / SD — إجبارياً
-              بأسماء منمّطة تُظهر الدقة في اسم القناة.
-              """
-              rows = []
-              # نحاول أولاً اكتشاف الدقات الحقيقية من master playlist
-              real_variants = []
-              if kind == "hls" and ".m3u8" in url.lower():
-                  try:
-                      req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-                      with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                          txt = r.read().decode("utf-8", errors="ignore")
-                      # ابحث عن RESOLUTION=WxH
-                      for m in re.finditer(r'RESOLUTION=(\d+)x(\d+)', txt):
-                          h = int(m.group(2))
-                          if h >= 900: real_variants.append("1080p")
-                          elif h >= 600: real_variants.append("720p")
-                          elif h >= 400: real_variants.append("480p")
-                          else: real_variants.append("SD")
-                      real_variants = list(dict.fromkeys(real_variants))
-                  except Exception:
-                      pass
+          def find_real_qualities(u):
+              try:
+                  req=urllib.request.Request(u,headers={"User-Agent":UA})
+                  with urllib.request.urlopen(req,timeout=TO) as r:
+                      t=r.read().decode("utf-8","ignore")
+                  res=[]
+                  for m in re.finditer(r'RESOLUTION=(\d+)x(\d+)',t):
+                      h=int(m.group(2))
+                      res.append("1080p" if h>=900 else "720p" if h>=600 else "480p" if h>=400 else "SD")
+                  return list(dict.fromkeys(res))
+              except Exception: return []
 
-              # إن لم نجد دقات حقيقية → نجبر الأربع دقات كلها
-              target_qualities = real_variants if real_variants else QUALITIES
+          def expand(item):
+              name,group,url,kind,drm,logo = item
+              if kind=="drm":
+                  return [{"name":f"{name} [{q}]","group":group,"url":url,"logo":logo,"drm":drm} for q in Q]
+              if not check(url,kind): return []
+              real=find_real_qualities(url) if kind=="hls" else []
+              quals=real if real else Q
+              return [{"name":f"{name} [{q}]","group":group,"url":url,"logo":logo} for q in quals]
 
-              for q in target_qualities:
-                  rows.append({
-                      "name": f"{base_name} [{q}]",
-                      "group": group,
-                      "url": url,
-                      "logo": logo,
-                      "quality": q
-                  })
-              return rows
-
-          # ---------- بناء القائمة ----------
-          custom = parse_custom(os.environ.get("CUSTOM_URLS", ""))
-          ALL = CANDIDATES + custom
-
-          def process(item):
-              name, group, url, kind, drm, logo = item
-              if kind == "drm":
-                  # DRM: نُخرج مرة واحدة فقط + كل الدقات كـ placeholders
-                  out = []
-                  for q in QUALITIES:
-                      out.append({
-                          "name": f"{name} [{q}]",
-                          "group": group,
-                          "url": url,
-                          "logo": logo,
-                          "quality": q,
-                          "drm": drm
-                      })
-                  return out
-              ok = check(url, kind)
-              if not ok: return []
-              return force_multiquality(url, kind, name, logo, group)
-
+          allitems = CANDIDATES + parse_custom(os.environ.get("CUSTOM_URLS",""))
           with ThreadPoolExecutor(max_workers=16) as ex:
-              results = list(ex.map(process, ALL))
+              rows=[r for sub in ex.map(expand,allitems) for r in sub]
 
-          rows = [r for sub in results for r in sub]
-
-          now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-          lines = ["#EXTM3U", f"# Updated: {now}", f"# Total: {len(rows)} streams (multi-quality forced)", ""]
-
+          now=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          lines=["#EXTM3U",f"# Updated: {now}",f"# Total: {len(rows)}",""]
           for r in rows:
-              lines.append(
-                  f'#EXTINF:-1 tvg-logo="{r["logo"]}" group-title="{r["group"]}",{r["name"]}'
-              )
-              if "drm" in r and r["drm"]:
+              lines.append(f'#EXTINF:-1 tvg-logo="{r.get("logo","")}" group-title="{r["group"]}",{r["name"]}')
+              if r.get("drm"):
                   lines.append('#KODIPROP:inputstream=inputstream.adaptive')
                   lines.append(f'#KODIPROP:inputstream.adaptive.license_type={r["drm"][0]}')
                   lines.append(f'#KODIPROP:inputstream.adaptive.license_key={r["drm"][1]}')
-              lines.append(r["url"])
-              lines.append("")
-
-          with open("sports.m3u", "w", encoding="utf-8") as f:
-              f.write("\n".join(lines))
-          print(f"✅ playlist written: {len(rows)} rows (channels × qualities)")
+              lines.append(r["url"]); lines.append("")
+          open("sports.m3u","w",encoding="utf-8").write("\n".join(lines))
+          print(f"playlist: {len(rows)} rows")
           PYEOF
 
-      - name: Commit updated playlist
+      - name: Commit
         run: |
           git config user.name "sports-bot"
           git config user.email "sports-bot@users.noreply.github.com"
           git add sports.m3u
-          git diff --quiet && git diff --staged --quiet || git commit -m "auto: update sports playlist $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git diff --quiet && git diff --staged --quiet || git commit -m "auto: playlist $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push
 
   build-apk:
@@ -229,38 +158,25 @@ jobs:
     needs: update-playlist
     permissions:
       contents: write
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - run: git pull origin main || true
 
-      - name: Pull latest
-        run: git pull origin main || true
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
 
-      - name: Setup JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with: { packages: 'platform-tools platforms;android-34 build-tools;34.0.0' }
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
-
-      - name: Create Android project
+      - name: Create project (v4 TOD UI + manual add)
         run: |
           mkdir -p android/app/src/main/java/com/sportsiptv/app
-          mkdir -p android/app/src/main/res/layout
-          mkdir -p android/app/src/main/res/values
-          mkdir -p android/app/src/main/res/drawable
-          mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/res/{layout,values,drawable,xml,mipmap-hdpi}
 
           cat > android/settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "SportsIPTV"
-          include ':app'
+          rootProject.name = "TODSports"; include ':app'
           EOF
 
           cat > android/build.gradle <<'EOF'
@@ -289,13 +205,10 @@ jobs:
                   applicationId "com.sportsiptv.app"
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName "3.0"
+                  versionCode 4
+                  versionName "4.0"
               }
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
               kotlinOptions { jvmTarget = '17' }
           }
           dependencies {
@@ -303,11 +216,13 @@ jobs:
               implementation 'androidx.appcompat:appcompat:1.7.0'
               implementation 'com.google.android.material:material:1.12.0'
               implementation 'androidx.recyclerview:recyclerview:1.3.2'
+              implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
               implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.4'
               implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
               implementation 'androidx.media3:media3-exoplayer:1.4.1'
               implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
               implementation 'androidx.media3:media3-exoplayer-dash:1.4.1'
+              implementation 'androidx.media3:media3-exoplayer-rtsp:1.4.1'
               implementation 'androidx.media3:media3-ui:1.4.1'
               implementation 'androidx.media3:media3-datasource-okhttp:1.4.1'
               implementation 'com.squareup.okhttp3:okhttp:4.12.0'
@@ -333,6 +248,8 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+                  <activity android:name=".AddChannelActivity" android:screenOrientation="portrait"
+                            android:windowSoftInputMode="adjustResize" />
                   <activity android:name=".PlayerActivity"
                             android:screenOrientation="landscape"
                             android:configChanges="orientation|screenSize|keyboardHidden" />
@@ -344,9 +261,7 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <network-security-config>
               <base-config cleartextTrafficPermitted="true">
-                  <trust-anchors>
-                      <certificates src="system" />
-                  </trust-anchors>
+                  <trust-anchors><certificates src="system" /></trust-anchors>
               </base-config>
           </network-security-config>
           EOF
@@ -354,39 +269,32 @@ jobs:
           cat > android/app/src/main/res/values/colors.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="tod_bg">#0A0E14</color>
-              <color name="tod_surface">#131A22</color>
-              <color name="tod_surface2">#1C252E</color>
-              <color name="tod_green">#3EE07F</color>
-              <color name="tod_green_dark">#1FA45A</color>
+              <color name="tod_bg">#05080C</color>
+              <color name="tod_bg2">#0B1017</color>
+              <color name="tod_surface">#111823</color>
+              <color name="tod_surface2">#1A2330</color>
+              <color name="tod_border">#1E2A38</color>
+              <color name="tod_green">#00D26A</color>
+              <color name="tod_green_dark">#00A352</color>
+              <color name="tod_gold">#FFC542</color>
               <color name="tod_text">#FFFFFF</color>
-              <color name="tod_text_dim">#8A98A5</color>
-              <color name="tod_red">#E74C3C</color>
+              <color name="tod_text_dim">#8FA0B3</color>
+              <color name="tod_red">#FF3B5C</color>
           </resources>
           EOF
 
           cat > android/app/src/main/res/values/themes.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
-          <resources xmlns:tools="http://schemas.android.com/tools">
+          <resources>
               <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
                   <item name="android:windowBackground">@color/tod_bg</item>
                   <item name="android:statusBarColor">@color/tod_bg</item>
-                  <item name="android:navigationBarColor">@color/tod_surface</item>
+                  <item name="android:navigationBarColor">@color/tod_bg</item>
                   <item name="colorPrimary">@color/tod_green</item>
                   <item name="colorOnPrimary">@color/tod_bg</item>
                   <item name="colorSurface">@color/tod_surface</item>
                   <item name="android:textColorPrimary">@color/tod_text</item>
                   <item name="android:textColorSecondary">@color/tod_text_dim</item>
-              </style>
-              <style name="Chip">
-                  <item name="android:layout_width">wrap_content</item>
-                  <item name="android:layout_height">wrap_content</item>
-                  <item name="android:paddingHorizontal">16dp</item>
-                  <item name="android:paddingVertical">8dp</item>
-                  <item name="android:layout_marginEnd">8dp</item>
-                  <item name="android:background">@drawable/bg_chip_off</item>
-                  <item name="android:textColor">@color/tod_text</item>
-                  <item name="android:textSize">13sp</item>
               </style>
           </resources>
           EOF
@@ -394,13 +302,30 @@ jobs:
           cat > android/app/src/main/res/drawable/bg_card.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/tod_surface"/>
-              <corners android:radius="14dp"/>
-              <stroke android:width="1dp" android:color="#1F2A35"/>
+              <gradient android:startColor="#131C28" android:endColor="#0E1620" android:angle="135"/>
+              <corners android:radius="16dp"/>
+              <stroke android:width="1dp" android:color="@color/tod_border"/>
           </shape>
           EOF
 
-          cat > android/app/src/main/res/drawable/bg_chip.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/bg_logo_box.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B1219"/>
+              <corners android:radius="12dp"/>
+              <stroke android:width="1dp" android:color="#223042"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_fab.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#00E676" android:endColor="#00A352" android:angle="45"/>
+              <corners android:radius="24dp"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_chip_on.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="@color/tod_green"/>
@@ -411,32 +336,52 @@ jobs:
           cat > android/app/src/main/res/drawable/bg_chip_off.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="@color/tod_surface2"/>
+              <solid android:color="#182232"/>
               <corners android:radius="20dp"/>
+              <stroke android:width="1dp" android:color="#243144"/>
           </shape>
           EOF
 
           cat > android/app/src/main/res/drawable/bg_badge_live.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#E74C3C"/>
-              <corners android:radius="4dp"/>
+              <solid android:color="@color/tod_red"/>
+              <corners android:radius="6dp"/>
           </shape>
           EOF
 
-          cat > android/app/src/main/res/drawable/bg_badge_quality.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/bg_badge_q.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1C252E"/>
-              <corners android:radius="4dp"/>
-              <stroke android:width="1dp" android:color="#3EE07F"/>
+              <solid android:color="#0F2A1D"/>
+              <corners android:radius="6dp"/>
+              <stroke android:width="1dp" android:color="@color/tod_green"/>
           </shape>
           EOF
 
-          cat > android/app/src/main/res/drawable/circle_logo_bg.xml <<'EOF'
+          cat > android/app/src/main/res/drawable/bg_input.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="@color/tod_surface2"/>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0F1722"/>
+              <corners android:radius="12dp"/>
+              <stroke android:width="1dp" android:color="#223042"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_btn_primary.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <gradient android:startColor="#00E676" android:endColor="#00A352" android:angle="45"/>
+              <corners android:radius="12dp"/>
+          </shape>
+          EOF
+
+          cat > android/app/src/main/res/drawable/bg_btn_ghost.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#1A2330"/>
+              <corners android:radius="12dp"/>
+              <stroke android:width="1dp" android:color="#2A3A4F"/>
           </shape>
           EOF
 
@@ -447,9 +392,9 @@ jobs:
               val group: String,
               val url: String,
               val logo: String = "",
-              val quality: String = "",
               val drmType: String? = null,
-              val drmKey: String? = null
+              val drmKey: String? = null,
+              val userAdded: Boolean = false
           )
           EOF
 
@@ -458,51 +403,29 @@ jobs:
           object M3UParser {
               private val reGroup = Regex("group-title=\"([^\"]+)\"")
               private val reLogo  = Regex("tvg-logo=\"([^\"]+)\"")
-              private val reTvgNm = Regex("tvg-name=\"([^\"]+)\"")
-
-              fun parse(content: String): List<Channel> {
-                  val list = ArrayList<Channel>()
-                  var pendingName = ""
-                  var pendingGroup = ""
-                  var pendingLogo = ""
-                  var drmType: String? = null
-                  var drmKey: String? = null
-
-                  for (raw in content.lines()) {
-                      val line = raw.trim()
-                      if (line.isEmpty()) continue
+              private val reName  = Regex("tvg-name=\"([^\"]+)\"")
+              fun parse(c: String): List<Channel> {
+                  val out = ArrayList<Channel>()
+                  var n=""; var g="Other"; var l=""; var dt:String?=null; var dk:String?=null
+                  c.lines().forEach { raw ->
+                      val s = raw.trim()
                       when {
-                          line.startsWith("#EXTINF") -> {
-                              val afterComma = line.substringAfter(",", "").trim()
-                              pendingName = afterComma.ifEmpty {
-                                  reTvgNm.find(line)?.groupValues?.getOrNull(1) ?: "Unknown"
-                              }
-                              pendingGroup = reGroup.find(line)?.groupValues?.getOrNull(1) ?: "Other"
-                              pendingLogo  = reLogo.find(line)?.groupValues?.getOrNull(1) ?: ""
+                          s.startsWith("#EXTINF") -> {
+                              n = s.substringAfter(",", "").trim().ifEmpty { reName.find(s)?.groupValues?.getOrNull(1) ?: "Unknown" }
+                              g = reGroup.find(s)?.groupValues?.getOrNull(1) ?: "Other"
+                              l = reLogo.find(s)?.groupValues?.getOrNull(1) ?: ""
                           }
-                          line.startsWith("#KODIPROP:inputstream.adaptive.license_type=") -> {
-                              drmType = line.substringAfter("=").trim()
-                          }
-                          line.startsWith("#KODIPROP:inputstream.adaptive.license_key=") -> {
-                              drmKey = line.substringAfter("=").trim()
-                          }
-                          !line.startsWith("#") -> {
-                              if (pendingName.isNotEmpty()) {
-                                  list.add(Channel(
-                                      name = pendingName,
-                                      group = pendingGroup,
-                                      url = line,
-                                      logo = pendingLogo,
-                                      drmType = drmType,
-                                      drmKey = drmKey
-                                  ))
-                                  pendingName = ""; pendingGroup = ""; pendingLogo = ""
-                                  drmType = null; drmKey = null
+                          s.startsWith("#KODIPROP:inputstream.adaptive.license_type=") -> dt = s.substringAfter("=").trim()
+                          s.startsWith("#KODIPROP:inputstream.adaptive.license_key=") -> dk = s.substringAfter("=").trim()
+                          s.isNotEmpty() && !s.startsWith("#") -> {
+                              if (n.isNotEmpty()) {
+                                  out.add(Channel(n, g, s, l, dt, dk))
+                                  n=""; g="Other"; l=""; dt=null; dk=null
                               }
                           }
                       }
                   }
-                  return list
+                  return out
               }
           }
           EOF
@@ -513,20 +436,141 @@ jobs:
           import kotlinx.coroutines.withContext
           import java.net.HttpURLConnection
           import java.net.URL
-
           object PlaylistRepository {
               private const val URL_STR = "https://raw.githubusercontent.com/ahdgegt-spec/sports-iptv/main/sports.m3u"
-              suspend fun fetchChannels(): List<Channel> = withContext(Dispatchers.IO) {
-                  val conn = (URL(URL_STR).openConnection() as HttpURLConnection).apply {
-                      connectTimeout = 10000
-                      readTimeout = 10000
-                      setRequestProperty("User-Agent", "Mozilla/5.0")
+              suspend fun fetch(): List<Channel> = withContext(Dispatchers.IO) {
+                  val c = (URL(URL_STR).openConnection() as HttpURLConnection).apply {
+                      connectTimeout=10000; readTimeout=10000
+                      setRequestProperty("User-Agent","Mozilla/5.0")
                   }
-                  try {
-                      val text = conn.inputStream.bufferedReader().use { it.readText() }
-                      M3UParser.parse(text)
-                  } finally { conn.disconnect() }
+                  try { M3UParser.parse(c.inputStream.bufferedReader().use { it.readText() }) }
+                  finally { c.disconnect() }
               }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/UserChannelsStore.kt <<'EOF'
+          package com.sportsiptv.app
+          import android.content.Context
+          import org.json.JSONArray
+          import org.json.JSONObject
+          object UserChannelsStore {
+              private const val P="user_ch"; private const val K="list"
+              fun load(ctx: Context): List<Channel> {
+                  val raw = ctx.getSharedPreferences(P, Context.MODE_PRIVATE).getString(K, "[]") ?: "[]"
+                  val arr = JSONArray(raw); val out = ArrayList<Channel>()
+                  for (i in 0 until arr.length()) {
+                      val o = arr.getJSONObject(i)
+                      out.add(Channel(o.optString("name"), o.optString("group","MY CHANNELS"),
+                          o.optString("url"), o.optString("logo",""),
+                          o.optString("drmType").takeIf{it.isNotEmpty()},
+                          o.optString("drmKey").takeIf{it.isNotEmpty()}, true))
+                  }
+                  return out
+              }
+              fun save(ctx: Context, list: List<Channel>) {
+                  val arr = JSONArray()
+                  list.forEach { c ->
+                      arr.put(JSONObject().apply {
+                          put("name",c.name); put("group",c.group); put("url",c.url)
+                          put("logo",c.logo); put("drmType",c.drmType ?: ""); put("drmKey",c.drmKey ?: "")
+                      })
+                  }
+                  ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit().putString(K, arr.toString()).apply()
+              }
+              fun add(ctx: Context, ch: Channel) { val l=load(ctx).toMutableList(); l.add(ch); save(ctx,l) }
+              fun remove(ctx: Context, url: String) { save(ctx, load(ctx).filterNot { it.url == url }) }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/MetaFetcher.kt <<'EOF'
+          package com.sportsiptv.app
+          import kotlinx.coroutines.Dispatchers
+          import kotlinx.coroutines.withContext
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.net.URLEncoder
+
+          data class Meta(val name: String, val logo: String, val kind: String)
+
+          object MetaFetcher {
+              private const val UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36"
+              private val KNOWN = mapOf(
+                  "bein" to "https://upload.wikimedia.org/wikipedia/en/6/6b/BeIN_Sports_logo.svg",
+                  "ssc" to "https://upload.wikimedia.org/wikipedia/en/4/4e/Saudi_Sports_Company_logo.svg",
+                  "alkass" to "https://upload.wikimedia.org/wikipedia/en/c/c7/Al_Kass_logo.svg",
+                  "dubai" to "https://upload.wikimedia.org/wikipedia/en/0/0e/Dubai_Sports_logo.svg"
+              )
+              suspend fun fetch(url: String, hint: String? = null): Meta = withContext(Dispatchers.IO) {
+                  val kind = detectKind(url)
+                  var name = hint?.takeIf { it.isNotBlank() } ?: nameFromUrl(url)
+                  var logo = lookupKnown(name)
+                  if (logo.isEmpty() && (url.contains("youtube.com") || url.contains("youtu.be"))) {
+                      val yt = youtubeMeta(url)
+                      if (yt != null) { if (yt.first.isNotBlank()) name = yt.first; logo = yt.second }
+                  }
+                  if (logo.isEmpty()) {
+                      val iptv = iptvOrg(name)
+                      if (iptv != null) { logo = iptv.second; if (hint.isNullOrBlank() && iptv.first.isNotBlank()) name = iptv.first }
+                  }
+                  Meta(name.ifBlank { "قناة جديدة" }, logo, kind)
+              }
+              private fun detectKind(u: String): String {
+                  val l = u.lowercase()
+                  return when {
+                      l.endsWith(".mpd") || l.contains(".mpd?") -> "DASH"
+                      ".m3u8" in l || l.contains("master") || l.contains("index") -> "HLS"
+                      l.endsWith(".ts") || l.contains(".ts?") -> "TS"
+                      l.endsWith(".mp4") -> "MP4"
+                      l.endsWith(".mkv") -> "MKV"
+                      l.endsWith(".webm") -> "WEBM"
+                      l.startsWith("rtmp") -> "RTMP"
+                      l.startsWith("rtsp") -> "RTSP"
+                      l.startsWith("udp://") || l.startsWith("rtp://") -> "UDP"
+                      l.contains("youtube.com") || l.contains("youtu.be") -> "YT"
+                      else -> "HLS"
+                  }
+              }
+              private fun nameFromUrl(u: String): String {
+                  return try {
+                      val p = URL(u).path
+                      val f = p.substringAfterLast('/').substringBefore('?')
+                      val b = f.substringBeforeLast('.')
+                      b.replace('-',' ').replace('_',' ').trim()
+                          .split(" ").filter { it.isNotEmpty() }
+                          .joinToString(" ") { it.replaceFirstChar(Char::uppercase) }
+                          .ifBlank { "قناة" }
+                  } catch (e: Exception) { "قناة" }
+              }
+              private fun lookupKnown(n: String): String {
+                  val l = n.lowercase()
+                  return KNOWN.entries.firstOrNull { l.contains(it.key) }?.value ?: ""
+              }
+              private fun youtubeMeta(u: String): Pair<String, String>? = try {
+                  val api = "https://www.youtube.com/oembed?format=json&url=" + URLEncoder.encode(u, "UTF-8")
+                  val c = (URL(api).openConnection() as HttpURLConnection).apply {
+                      connectTimeout=6000; readTimeout=6000; setRequestProperty("User-Agent", UA)
+                  }
+                  val j = org.json.JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+                  j.optString("title","") to j.optString("thumbnail_url","")
+              } catch (e: Exception) { null }
+              private fun iptvOrg(name: String): Pair<String, String>? = try {
+                  val c = (URL("https://iptv-org.github.io/api/channels.json").openConnection() as HttpURLConnection).apply {
+                      connectTimeout=7000; readTimeout=7000; setRequestProperty("User-Agent", UA)
+                  }
+                  val arr = org.json.JSONArray(c.inputStream.bufferedReader().use { it.readText() })
+                  val n = name.lowercase()
+                  var result: Pair<String, String>? = null
+                  for (i in 0 until arr.length()) {
+                      val o = arr.getJSONObject(i)
+                      val nm = o.optString("name","").lowercase()
+                      if (nm.contains(n) || n.contains(nm)) {
+                          val lg = o.optString("logo","")
+                          if (lg.isNotBlank()) { result = o.optString("name", name) to lg; break }
+                      }
+                  }
+                  result
+              } catch (e: Exception) { null }
           }
           EOF
 
@@ -540,44 +584,38 @@ jobs:
           import androidx.recyclerview.widget.RecyclerView
           import com.bumptech.glide.Glide
 
-          class ChannelAdapter(private val onClick: (Channel) -> Unit)
-              : RecyclerView.Adapter<ChannelAdapter.Holder>() {
-
+          class ChannelAdapter(
+              private val onClick: (Channel) -> Unit,
+              private val onLongClick: (Channel) -> Unit
+          ) : RecyclerView.Adapter<ChannelAdapter.VH>() {
               private val data = ArrayList<Channel>()
-              fun submit(list: List<Channel>) {
-                  data.clear(); data.addAll(list); notifyDataSetChanged()
-              }
-              class Holder(v: View) : RecyclerView.ViewHolder(v) {
+              fun submit(list: List<Channel>) { data.clear(); data.addAll(list); notifyDataSetChanged() }
+              class VH(v: View) : RecyclerView.ViewHolder(v) {
                   val logo: ImageView = v.findViewById(R.id.ivLogo)
                   val name: TextView = v.findViewById(R.id.tvName)
                   val group: TextView = v.findViewById(R.id.tvGroup)
-                  val live: TextView = v.findViewById(R.id.tvLive)
                   val quality: TextView = v.findViewById(R.id.tvQuality)
+                  val live: TextView = v.findViewById(R.id.tvLive)
               }
-              override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-                  val v = LayoutInflater.from(parent.context)
-                      .inflate(R.layout.item_channel, parent, false)
-                  return Holder(v)
-              }
-              override fun onBindViewHolder(holder: Holder, position: Int) {
-                  val ch = data[position]
-                  holder.name.text = ch.name
-                  holder.group.text = ch.group
-                  holder.live.text = "مباشر"
-                  val q = Regex("\\[([^\\]]+)]").find(ch.name)?.groupValues?.getOrNull(1) ?: ""
-                  if (q.isNotEmpty()) {
-                      holder.quality.text = q
-                      holder.quality.visibility = View.VISIBLE
-                  } else holder.quality.visibility = View.GONE
-
-                  if (ch.logo.isNotBlank()) {
-                      Glide.with(holder.logo.context).load(ch.logo)
-                          .placeholder(R.drawable.circle_logo_bg)
-                          .error(R.drawable.circle_logo_bg)
-                          .into(holder.logo)
-                  } else holder.logo.setImageResource(R.drawable.circle_logo_bg)
-
-                  holder.itemView.setOnClickListener { onClick(ch) }
+              override fun onCreateViewHolder(p: ViewGroup, t: Int) =
+                  VH(LayoutInflater.from(p.context).inflate(R.layout.item_channel, p, false))
+              override fun onBindViewHolder(h: VH, pos: Int) {
+                  val c = data[pos]
+                  h.name.text = c.name
+                  h.group.text = c.group
+                  h.live.text = "مباشر"
+                  val q = Regex("\\[([^\\]]+)]").find(c.name)?.groupValues?.getOrNull(1)
+                  if (q != null) { h.quality.text = q; h.quality.visibility = View.VISIBLE }
+                  else h.quality.visibility = View.GONE
+                  if (c.logo.isNotBlank()) {
+                      Glide.with(h.logo.context).load(c.logo)
+                          .placeholder(R.drawable.bg_logo_box)
+                          .error(R.drawable.bg_logo_box).into(h.logo)
+                  } else {
+                      h.logo.setImageResource(R.drawable.bg_logo_box)
+                  }
+                  h.itemView.setOnClickListener { onClick(c) }
+                  h.itemView.setOnLongClickListener { onLongClick(c); true }
               }
               override fun getItemCount() = data.size
           }
@@ -588,10 +626,10 @@ jobs:
           import android.content.Intent
           import android.os.Bundle
           import android.view.View
-          import android.widget.Button
           import android.widget.ProgressBar
           import android.widget.TextView
           import android.widget.Toast
+          import androidx.appcompat.app.AlertDialog
           import androidx.appcompat.app.AppCompatActivity
           import androidx.lifecycle.lifecycleScope
           import androidx.recyclerview.widget.LinearLayoutManager
@@ -603,8 +641,11 @@ jobs:
               private lateinit var progress: ProgressBar
               private lateinit var statusText: TextView
               private lateinit var adapter: ChannelAdapter
+              private var remote: List<Channel> = emptyList()
+              private var user: List<Channel> = emptyList()
               private var all: List<Channel> = emptyList()
               private var currentGroup = "ALL"
+              private val chips = LinkedHashMap<String, TextView>()
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -612,23 +653,50 @@ jobs:
                   recycler = findViewById(R.id.recyclerChannels)
                   progress = findViewById(R.id.progress)
                   statusText = findViewById(R.id.tvStatus)
-                  adapter = ChannelAdapter { ch -> openPlayer(ch) }
+                  adapter = ChannelAdapter({ openPlayer(it) }, { showRemoveDialog(it) })
                   recycler.layoutManager = LinearLayoutManager(this)
                   recycler.adapter = adapter
-
-                  findViewById<Button>(R.id.btnReload).setOnClickListener { loadChannels() }
-                  findViewById<TextView>(R.id.chipAll).setOnClickListener { filter("ALL") }
-                  findViewById<TextView>(R.id.chipBein).setOnClickListener { filter("BEIN SPORTS") }
-                  findViewById<TextView>(R.id.chipBeinDrm).setOnClickListener { filter("BEIN SPORTS DRM") }
-                  findViewById<TextView>(R.id.chipSsc).setOnClickListener { filter("SSC SPORTS") }
-                  findViewById<TextView>(R.id.chipAlkass).setOnClickListener { filter("AL KASS") }
-                  findViewById<TextView>(R.id.chipAlwan).setOnClickListener { filter("ALWAN SPORTS") }
+                  findViewById<TextView>(R.id.btnAdd).setOnClickListener {
+                      startActivity(Intent(this, AddChannelActivity::class.java))
+                  }
+                  findViewById<TextView>(R.id.btnReload).setOnClickListener { loadChannels() }
+                  setupChips()
                   loadChannels()
               }
 
+              override fun onResume() {
+                  super.onResume()
+                  user = UserChannelsStore.load(this)
+                  mergeAndFilter()
+              }
+
+              private fun setupChips() {
+                  val list = listOf(
+                      "ALL" to R.id.chipAll, "MY CHANNELS" to R.id.chipMy,
+                      "BEIN SPORTS" to R.id.chipBein, "BEIN SPORTS DRM" to R.id.chipDrm,
+                      "SSC SPORTS" to R.id.chipSsc, "AL KASS" to R.id.chipKass,
+                      "UAE SPORTS" to R.id.chipUae, "EGYPT SPORTS" to R.id.chipEgy
+                  )
+                  list.forEach { (g, id) ->
+                      val c = findViewById<TextView>(id)
+                      chips[g] = c
+                      c.setOnClickListener { filter(g) }
+                  }
+              }
+
+              private fun mergeAndFilter() { all = user + remote; filter(currentGroup) }
+
               private fun filter(group: String) {
                   currentGroup = group
-                  val list = if (group == "ALL") all else all.filter { it.group == group }
+                  chips.forEach { (g, chip) ->
+                      val on = g == group
+                      chip.setBackgroundResource(if (on) R.drawable.bg_chip_on else R.drawable.bg_chip_off)
+                      chip.setTextColor(getColor(if (on) R.color.tod_bg else R.color.tod_text))
+                  }
+                  val list = when (group) {
+                      "ALL" -> all
+                      else -> all.filter { it.group == group }
+                  }
                   adapter.submit(list)
                   statusText.text = "${list.size} قناة"
               }
@@ -637,23 +705,121 @@ jobs:
                   progress.visibility = View.VISIBLE
                   lifecycleScope.launch {
                       try {
-                          all = PlaylistRepository.fetchChannels()
-                          filter(currentGroup)
+                          remote = PlaylistRepository.fetch()
+                          mergeAndFilter()
                           progress.visibility = View.GONE
-                          if (all.isEmpty()) Toast.makeText(this@MainActivity, "القائمة فارغة", Toast.LENGTH_SHORT).show()
+                          if (remote.isEmpty() && user.isEmpty())
+                              Toast.makeText(this@MainActivity, "القائمة فارغة", Toast.LENGTH_SHORT).show()
                       } catch (e: Exception) {
                           progress.visibility = View.GONE
-                          Toast.makeText(this@MainActivity, "فشل التحديث: ${e.message}", Toast.LENGTH_LONG).show()
+                          Toast.makeText(this@MainActivity, "فشل: ${e.message}", Toast.LENGTH_LONG).show()
                       }
                   }
               }
 
+              private fun showRemoveDialog(ch: Channel) {
+                  if (!ch.userAdded) return
+                  AlertDialog.Builder(this)
+                      .setTitle("حذف القناة؟").setMessage(ch.name)
+                      .setPositiveButton("حذف") { _, _ ->
+                          UserChannelsStore.remove(this, ch.url)
+                          user = UserChannelsStore.load(this)
+                          mergeAndFilter()
+                      }
+                      .setNegativeButton("إلغاء", null).show()
+              }
+
               private fun openPlayer(ch: Channel) {
                   val i = Intent(this, PlayerActivity::class.java)
-                  i.putExtra("name", ch.name)
-                  i.putExtra("url", ch.url)
+                  i.putExtra("name", ch.name); i.putExtra("url", ch.url)
+                  i.putExtra("drmType", ch.drmType); i.putExtra("drmKey", ch.drmKey)
                   startActivity(i)
               }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/AddChannelActivity.kt <<'EOF'
+          package com.sportsiptv.app
+          import android.os.Bundle
+          import android.view.View
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.ImageView
+          import android.widget.ProgressBar
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.lifecycle.lifecycleScope
+          import com.bumptech.glide.Glide
+          import kotlinx.coroutines.launch
+
+          class AddChannelActivity : AppCompatActivity() {
+              private var meta: Meta? = null
+              private lateinit var logo: ImageView
+              private lateinit var name: TextView
+              private lateinit var kind: TextView
+              private lateinit var progress: ProgressBar
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_add_channel)
+                  val etUrl = findViewById<EditText>(R.id.etUrl)
+                  val etName = findViewById<EditText>(R.id.etName)
+                  val etGroup = findViewById<EditText>(R.id.etGroup)
+                  val etDrmType = findViewById<EditText>(R.id.etDrmType)
+                  val etDrmKey = findViewById<EditText>(R.id.etDrmKey)
+                  val btnDetect = findViewById<Button>(R.id.btnDetect)
+                  val btnSave = findViewById<Button>(R.id.btnSave)
+                  logo = findViewById(R.id.ivLogo)
+                  name = findViewById(R.id.tvName)
+                  kind = findViewById(R.id.tvKind)
+                  progress = findViewById(R.id.progress)
+                  findViewById<TextView>(R.id.tvBack).setOnClickListener { finish() }
+
+                  btnDetect.setOnClickListener {
+                      val u = etUrl.text.toString().trim()
+                      if (!valid(u)) { Toast.makeText(this, "رابط غير صالح", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                      progress.visibility = View.VISIBLE
+                      lifecycleScope.launch {
+                          val m = MetaFetcher.fetch(u, etName.text.toString().ifBlank { null })
+                          meta = m
+                          if (etName.text.isBlank()) etName.setText(m.name)
+                          name.text = m.name
+                          kind.text = m.kind
+                          if (m.logo.isNotBlank())
+                              Glide.with(this@AddChannelActivity).load(m.logo)
+                                  .placeholder(R.drawable.bg_logo_box).error(R.drawable.bg_logo_box).into(logo)
+                          progress.visibility = View.GONE
+                      }
+                  }
+
+                  btnSave.setOnClickListener {
+                      val u = etUrl.text.toString().trim()
+                      if (!valid(u)) { Toast.makeText(this, "رابط غير صالح", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                      var nm = etName.text.toString().trim()
+                      val g = etGroup.text.toString().trim().ifBlank { "MY CHANNELS" }
+                      val dt = etDrmType.text.toString().trim().ifBlank { null }
+                      val dk = etDrmKey.text.toString().trim().ifBlank { null }
+                      progress.visibility = View.VISIBLE
+                      lifecycleScope.launch {
+                          var m = meta
+                          if (nm.isEmpty() || m == null) {
+                              m = MetaFetcher.fetch(u, if (nm.isBlank()) null else nm)
+                              if (nm.isEmpty()) nm = m.name
+                          }
+                          val ch = Channel(nm, g, u, m.logo, dt, dk, userAdded = true)
+                          UserChannelsStore.add(this@AddChannelActivity, ch)
+                          progress.visibility = View.GONE
+                          Toast.makeText(this@AddChannelActivity, "تم الحفظ", Toast.LENGTH_SHORT).show()
+                          finish()
+                      }
+                  }
+              }
+
+              private fun valid(u: String): Boolean = try {
+                  val p = java.net.URL(u).protocol.lowercase()
+                  p in listOf("http","https","rtmp","rtsp","udp","rtp")
+              } catch (e: Exception) { false }
           }
           EOF
 
@@ -682,21 +848,16 @@ jobs:
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_player)
                   val name = intent.getStringExtra("name") ?: ""
-                  val url  = intent.getStringExtra("url") ?: ""
+                  val url = intent.getStringExtra("url") ?: ""
                   findViewById<TextView>(R.id.tvTitle).text = name
                   buffering = findViewById(R.id.buffering)
 
-                  val httpFactory = OkHttpDataSource.Factory(
-                      OkHttpClient.Builder().build()
-                  ).setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36")
-
+                  val http = OkHttpDataSource.Factory(OkHttpClient.Builder().build())
+                      .setUserAgent("Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36")
                   player = ExoPlayer.Builder(this)
-                      .setMediaSourceFactory(DefaultMediaSourceFactory(httpFactory))
+                      .setMediaSourceFactory(DefaultMediaSourceFactory(http))
                       .build()
-
-                  val view = findViewById<PlayerView>(R.id.playerView)
-                  view.player = player
-
+                  findViewById<PlayerView>(R.id.playerView).player = player
                   player.addListener(object : Player.Listener {
                       override fun onPlayerError(error: PlaybackException) {
                           buffering.visibility = View.GONE
@@ -706,76 +867,82 @@ jobs:
                           buffering.visibility = if (state == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
                       }
                   })
-
                   player.setMediaItem(MediaItem.fromUri(url))
-                  player.prepare()
-                  player.play()
+                  player.prepare(); player.play()
               }
-
-              override fun onDestroy() {
-                  super.onDestroy()
-                  if (::player.isInitialized) player.release()
-              }
+              override fun onDestroy() { super.onDestroy(); if (::player.isInitialized) player.release() }
           }
           EOF
 
           cat > android/app/src/main/res/layout/activity_main.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <androidx.constraintlayout.widget.ConstraintLayout
+              xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:orientation="vertical"
               android:background="@color/tod_bg">
 
               <LinearLayout
+                  android:id="@+id/topBar"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:gravity="center_vertical"
-                  android:padding="16dp">
+                  android:padding="16dp"
+                  app:layout_constraintTop_toTopOf="parent">
                   <TextView
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
                       android:layout_weight="1"
                       android:text="TOD Sports"
                       android:textColor="@color/tod_green"
-                      android:textSize="24sp"
-                      android:textStyle="bold" />
-                  <Button
+                      android:textSize="26sp"
+                      android:textStyle="bold"
+                      android:letterSpacing="0.02" />
+                  <TextView
                       android:id="@+id/btnReload"
                       android:layout_width="wrap_content"
-                      android:layout_height="40dp"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/bg_chip_off"
+                      android:paddingHorizontal="16dp"
+                      android:paddingVertical="8dp"
                       android:text="تحديث"
-                      android:textColor="@color/tod_bg"
-                      android:backgroundTint="@color/tod_green"
-                      android:textSize="12sp" />
+                      android:textColor="@color/tod_text"
+                      android:textSize="13sp" />
               </LinearLayout>
 
               <TextView
                   android:id="@+id/tvStatus"
-                  android:layout_width="match_parent"
+                  android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:paddingHorizontal="16dp"
                   android:paddingBottom="8dp"
                   android:text="جاري التحميل..."
                   android:textColor="@color/tod_text_dim"
-                  android:textSize="12sp" />
+                  android:textSize="12sp"
+                  app:layout_constraintTop_toBottomOf="@id/topBar"
+                  app:layout_constraintStart_toStartOf="parent" />
 
               <HorizontalScrollView
+                  android:id="@+id/chipsScroll"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:scrollbars="none"
-                  android:paddingHorizontal="16dp">
+                  android:paddingHorizontal="16dp"
+                  app:layout_constraintTop_toBottomOf="@id/tvStatus">
                   <LinearLayout
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal">
-                      <TextView android:id="@+id/chipAll" style="@style/Chip" android:text="الكل" />
+                      <TextView android:id="@+id/chipAll"  style="@style/Chip" android:text="الكل" />
+                      <TextView android:id="@+id/chipMy"   style="@style/Chip" android:text="قنواتي" />
                       <TextView android:id="@+id/chipBein" style="@style/Chip" android:text="beIN" />
-                      <TextView android:id="@+id/chipBeinDrm" style="@style/Chip" android:text="beIN DRM" />
-                      <TextView android:id="@+id/chipSsc" style="@style/Chip" android:text="SSC" />
-                      <TextView android:id="@+id/chipAlkass" style="@style/Chip" android:text="Al Kass" />
-                      <TextView android:id="@+id/chipAlwan" style="@style/Chip" android:text="Alwan" />
+                      <TextView android:id="@+id/chipDrm"  style="@style/Chip" android:text="beIN DRM" />
+                      <TextView android:id="@+id/chipSsc"  style="@style/Chip" android:text="SSC" />
+                      <TextView android:id="@+id/chipKass" style="@style/Chip" android:text="Al Kass" />
+                      <TextView android:id="@+id/chipUae"  style="@style/Chip" android:text="UAE" />
+                      <TextView android:id="@+id/chipEgy"  style="@style/Chip" android:text="Egypt" />
                   </LinearLayout>
               </HorizontalScrollView>
 
@@ -783,17 +950,38 @@ jobs:
                   android:id="@+id/progress"
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
-                  android:layout_gravity="center"
-                  android:visibility="gone" />
+                  android:visibility="gone"
+                  app:layout_constraintTop_toBottomOf="@id/chipsScroll"
+                  app:layout_constraintStart_toStartOf="parent"
+                  app:layout_constraintEnd_toEndOf="parent" />
 
               <androidx.recyclerview.widget.RecyclerView
                   android:id="@+id/recyclerChannels"
                   android:layout_width="match_parent"
                   android:layout_height="0dp"
-                  android:layout_weight="1"
-                  android:padding="16dp"
-                  android:clipToPadding="false" />
-          </LinearLayout>
+                  android:paddingHorizontal="16dp"
+                  android:paddingTop="12dp"
+                  android:paddingBottom="90dp"
+                  android:clipToPadding="false"
+                  app:layout_constraintTop_toBottomOf="@id/chipsScroll"
+                  app:layout_constraintBottom_toBottomOf="parent" />
+
+              <TextView
+                  android:id="@+id/btnAdd"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_margin="20dp"
+                  android:background="@drawable/bg_fab"
+                  android:elevation="8dp"
+                  android:paddingHorizontal="22dp"
+                  android:paddingVertical="14dp"
+                  android:text="+  إضافة رابط"
+                  android:textColor="@color/tod_bg"
+                  android:textSize="15sp"
+                  android:textStyle="bold"
+                  app:layout_constraintBottom_toBottomOf="parent"
+                  app:layout_constraintEnd_toEndOf="parent" />
+          </androidx.constraintlayout.widget.ConstraintLayout>
           EOF
 
           cat > android/app/src/main/res/layout/item_channel.xml <<'EOF'
@@ -801,20 +989,20 @@ jobs:
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
-              android:orientation="horizontal"
-              android:padding="12dp"
               android:layout_marginBottom="10dp"
               android:background="@drawable/bg_card"
+              android:orientation="horizontal"
+              android:padding="12dp"
               android:gravity="center_vertical">
 
               <ImageView
                   android:id="@+id/ivLogo"
-                  android:layout_width="52dp"
-                  android:layout_height="52dp"
-                  android:layout_marginEnd="12dp"
+                  android:layout_width="68dp"
+                  android:layout_height="68dp"
+                  android:layout_marginEnd="14dp"
+                  android:background="@drawable/bg_logo_box"
+                  android:padding="8dp"
                   android:scaleType="centerInside"
-                  android:background="@drawable/circle_logo_bg"
-                  android:padding="6dp"
                   android:contentDescription="logo" />
 
               <LinearLayout
@@ -827,34 +1015,34 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:textColor="@color/tod_text"
-                      android:textSize="15sp"
+                      android:textSize="16sp"
                       android:textStyle="bold"
                       android:maxLines="2"
                       android:ellipsize="end" />
                   <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:orientation="horizontal"
-                      android:layout_marginTop="4dp"
-                      android:gravity="center_vertical">
-                      <TextView
-                          android:id="@+id/tvGroup"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:textColor="@color/tod_text_dim"
-                          android:textSize="11sp" />
+                      android:layout_marginTop="6dp"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
                       <TextView
                           android:id="@+id/tvQuality"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="8dp"
-                          android:background="@drawable/bg_badge_quality"
-                          android:paddingHorizontal="6dp"
+                          android:background="@drawable/bg_badge_q"
+                          android:paddingHorizontal="8dp"
                           android:paddingVertical="2dp"
                           android:textColor="@color/tod_green"
-                          android:textSize="10sp"
+                          android:textSize="11sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
+                      <TextView
+                          android:id="@+id/tvGroup"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="8dp"
+                          android:textColor="@color/tod_text_dim"
+                          android:textSize="12sp" />
                   </LinearLayout>
               </LinearLayout>
 
@@ -863,12 +1051,155 @@ jobs:
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
                   android:background="@drawable/bg_badge_live"
-                  android:paddingHorizontal="8dp"
-                  android:paddingVertical="3dp"
+                  android:paddingHorizontal="10dp"
+                  android:paddingVertical="4dp"
                   android:textColor="#FFFFFF"
-                  android:textSize="10sp"
+                  android:textSize="11sp"
                   android:textStyle="bold" />
           </LinearLayout>
+          EOF
+
+          cat > android/app/src/main/res/layout/activity_add_channel.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@color/tod_bg">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="20dp">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:layout_marginBottom="20dp">
+                      <TextView
+                          android:id="@+id/tvBack"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:background="@drawable/bg_chip_off"
+                          android:paddingHorizontal="14dp"
+                          android:paddingVertical="8dp"
+                          android:text="رجوع"
+                          android:textColor="@color/tod_text"
+                          android:textSize="13sp" />
+                      <TextView
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:layout_marginStart="14dp"
+                          android:text="إضافة قناة"
+                          android:textColor="@color/tod_green"
+                          android:textSize="22sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginBottom="14dp"
+                      android:background="@drawable/bg_card"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:padding="14dp">
+                      <ImageView
+                          android:id="@+id/ivLogo"
+                          android:layout_width="64dp"
+                          android:layout_height="64dp"
+                          android:layout_marginEnd="14dp"
+                          android:background="@drawable/bg_logo_box"
+                          android:padding="8dp"
+                          android:scaleType="centerInside"
+                          android:src="@drawable/bg_logo_box" />
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:orientation="vertical">
+                          <TextView
+                              android:id="@+id/tvName"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:text="اسم القناة سيظهر هنا"
+                              android:textColor="@color/tod_text"
+                              android:textSize="16sp"
+                              android:textStyle="bold" />
+                          <TextView
+                              android:id="@+id/tvKind"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:layout_marginTop="4dp"
+                              android:text="الصيغة: —"
+                              android:textColor="@color/tod_green"
+                              android:textSize="12sp" />
+                      </LinearLayout>
+                  </LinearLayout>
+
+                  <TextView style="@style/Label" android:text="الرابط (يدعم m3u8 / mpd / ts / mp4 / rtmp / rtsp / udp)" />
+                  <EditText
+                      android:id="@+id/etUrl"
+                      style="@style/Input"
+                      android:hint="https://example.com/stream.m3u8"
+                      android:inputType="textUri" />
+
+                  <TextView style="@style/Label" android:text="اسم القناة (اختياري — يُكتشف تلقائياً)" />
+                  <EditText
+                      android:id="@+id/etName"
+                      style="@style/Input"
+                      android:hint="اتركه فارغاً للاكتشاف" />
+
+                  <TextView style="@style/Label" android:text="المجموعة" />
+                  <EditText
+                      android:id="@+id/etGroup"
+                      style="@style/Input"
+                      android:hint="MY CHANNELS"
+                      android:text="MY CHANNELS" />
+
+                  <TextView style="@style/Label" android:text="DRM ClearKey Type (اختياري)" />
+                  <EditText
+                      android:id="@+id/etDrmType"
+                      style="@style/Input"
+                      android:hint="clearkey" />
+
+                  <TextView style="@style/Label" android:text="DRM ClearKey Key (اختياري)" />
+                  <EditText
+                      android:id="@+id/etDrmKey"
+                      style="@style/Input"
+                      android:hint="kid:key" />
+
+                  <Button
+                      android:id="@+id/btnDetect"
+                      android:layout_width="match_parent"
+                      android:layout_height="52dp"
+                      android:layout_marginTop="16dp"
+                      android:background="@drawable/bg_btn_ghost"
+                      android:text="اكتشاف الاسم والصورة"
+                      android:textColor="@color/tod_text" />
+
+                  <Button
+                      android:id="@+id/btnSave"
+                      android:layout_width="match_parent"
+                      android:layout_height="52dp"
+                      android:layout_marginTop="10dp"
+                      android:background="@drawable/bg_btn_primary"
+                      android:text="حفظ القناة"
+                      android:textColor="@color/tod_bg"
+                      android:textStyle="bold" />
+
+                  <ProgressBar
+                      android:id="@+id/progress"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_gravity="center"
+                      android:layout_marginTop="16dp"
+                      android:visibility="gone" />
+              </LinearLayout>
+          </ScrollView>
           EOF
 
           cat > android/app/src/main/res/layout/activity_player.xml <<'EOF'
@@ -878,14 +1209,12 @@ jobs:
               android:layout_width="match_parent"
               android:layout_height="match_parent"
               android:background="#000000">
-
               <androidx.media3.ui.PlayerView
                   android:id="@+id/playerView"
                   android:layout_width="match_parent"
                   android:layout_height="match_parent"
                   app:use_controller="true"
                   app:show_buffering="never" />
-
               <TextView
                   android:id="@+id/tvTitle"
                   android:layout_width="wrap_content"
@@ -899,7 +1228,6 @@ jobs:
                   android:shadowDx="2"
                   android:shadowDy="2"
                   android:shadowRadius="4" />
-
               <ProgressBar
                   android:id="@+id/buffering"
                   android:layout_width="wrap_content"
@@ -909,22 +1237,55 @@ jobs:
           </FrameLayout>
           EOF
 
-          echo "TOD-style project generated (v3.0 with multi-quality forced)"
+          cat > android/app/src/main/res/values/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Chip">
+                  <item name="android:layout_width">wrap_content</item>
+                  <item name="android:layout_height">wrap_content</item>
+                  <item name="android:paddingHorizontal">18dp</item>
+                  <item name="android:paddingVertical">9dp</item>
+                  <item name="android:layout_marginEnd">8dp</item>
+                  <item name="android:background">@drawable/bg_chip_off</item>
+                  <item name="android:textColor">@color/tod_text</item>
+                  <item name="android:textSize">13sp</item>
+                  <item name="android:textStyle">bold</item>
+              </style>
+              <style name="Label">
+                  <item name="android:layout_width">match_parent</item>
+                  <item name="android:layout_height">wrap_content</item>
+                  <item name="android:layout_marginTop">12dp</item>
+                  <item name="android:layout_marginBottom">6dp</item>
+                  <item name="android:textColor">@color/tod_text_dim</item>
+                  <item name="android:textSize">12sp</item>
+              </style>
+              <style name="Input">
+                  <item name="android:layout_width">match_parent</item>
+                  <item name="android:layout_height">wrap_content</item>
+                  <item name="android:background">@drawable/bg_input</item>
+                  <item name="android:paddingHorizontal">14dp</item>
+                  <item name="android:paddingVertical">12dp</item>
+                  <item name="android:textColor">@color/tod_text</item>
+                  <item name="android:textColorHint">@color/tod_text_dim</item>
+                  <item name="android:textSize">14sp</item>
+              </style>
+          </resources>
+          EOF
 
-      - name: Setup Gradle
-        uses: gradle/gradle-build-action@v3
+          echo "✅ Project v4 generated"
+
+      - uses: gradle/gradle-build-action@v3
 
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: TOD-Sports-debug-apk
+          name: TOD-Sports-v4-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Create Release on tag
+      - name: Release on tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
