@@ -1,0 +1,450 @@
+name: Build APK + Update Sports M3U
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  update-playlist:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Generate sports.m3u
+        run: |
+          python - <<'PYEOF'
+          import urllib.request, urllib.error
+          from datetime import datetime, timezone
+
+          USER_AGENT = "Mozilla/5.0"
+          TIMEOUT = 8
+
+          CANDIDATES = [
+              ("beIN Sports 1", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_1_fhd/index.m3u8", "hls"),
+              ("beIN Sports 3", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_3_fhd/index.m3u8", "hls"),
+              ("beIN Sports 4", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_4_fhd/index.m3u8", "hls"),
+              ("beIN Sports 5", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_5_fhd/index.m3u8", "hls"),
+              ("beIN Sports 6", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_6_fhd/index.m3u8", "hls"),
+              ("beIN Sports 7", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_7_fhd/index.m3u8", "hls"),
+              ("beIN Sports 8", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_8_fhd/index.m3u8", "hls"),
+              ("beIN Sports News", "BEIN SPORTS", "http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sports_news/index.m3u8", "hls"),
+              ("beIN Sports 1 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_1/index.m3u8", "hls"),
+              ("beIN Sports 2 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_2/index.m3u8", "hls"),
+              ("beIN Sports 3 (BDIX)", "BEIN SPORTS", "http://27.124.71.27/beIN_Sports_3/index.m3u8", "hls"),
+              ("beIN Sports 4 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78381.ts", "hls"),
+              ("beIN Sports 5 (BDIX)", "BEIN SPORTS", "http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78382.ts", "hls"),
+              ("beIN Sports 6 (BDIX)", "BEIN SPORTS", "http://s.only4.tv/5593/index.m3u8", "hls"),
+              ("beIN Sports 1 MENA", "BEIN SPORTS", "http://86.192.195.47:9034/stream/1/index.m3u8", "hls"),
+              ("beIN Sports 1 Adab", "BEIN SPORTS", "https://cp11.adabmedia.com/hls2/bein1.m3u8", "hls"),
+              ("beIN Sports 2 [DRM]", "BEIN SPORTS DRM", "https://dcqkiaqc3sngm.cloudfront.net/CH4/masterCH4.mpd", "drm", "clearkey", "https://ck-dash-mpd.astradamy.com/sooka/bein-2/"),
+              ("beIN English 2 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/8m8cd46i1t/out/v1/83985c68e4174e90a58a1f2c024be4c9/cenc.mpd", "drm", "clearkey", "0b42be2664d7e811d04f3e504e0924c5:ae24090123b8c72ac5404dc152847cb8"),
+              ("beIN English 3 [DRM]", "BEIN SPORTS DRM", "https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/q4u5nwaogz/out/v1/18de6d3e65934f3a8de4358e69eab86c/cenc.mpd", "drm", "clearkey", "7995c724a13748ed970840a8ab5bb9b3:67bdaf1e2175b9ff682fcdf0e2354b1e"),
+              ("beIN Sports 1 FHD [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8", "drm", "clearkey", "323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4"),
+              ("beIN Sports 2 FHD [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8", "drm", "clearkey", "9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508"),
+              ("beIN Sports 3 FHD [DRM]", "BEIN SPORTS DRM", "http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8", "drm", "clearkey", "124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041"),
+              ("SSC Sports 1", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6816", "hls"),
+              ("SSC Sports 1 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6818", "hls"),
+              ("SSC Sports 2 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6819", "hls"),
+              ("SSC Sports 3 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6820", "hls"),
+              ("SSC Sports 4 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6821", "hls"),
+              ("SSC Sports 5 HD", "SSC SPORTS", "http://ktm42.xyz:2052/novavod/9P8hsaX5tT/6822", "hls"),
+              ("Al Kass Sports 1", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass1", "hls"),
+              ("Al Kass Sports 2", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass2", "hls"),
+              ("Al Kass Sports 3", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass3", "hls"),
+              ("Al Kass Sports 4", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass4", "hls"),
+              ("Al Kass Sports 5", "AL KASS", "http://www.elahmad.com/tv/m3u8/alkass.m3u8?id=alkass5", "hls"),
+              ("Al Kass Five 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass5nnha/master.m3u8", "hls"),
+              ("Al Kass Six 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6buzat/master.m3u8", "hls"),
+              ("Al Kass SHOOF 1080p", "AL KASS", "https://liveakgr.alkassdigital.net/hls/live/2097037/Alkass6Shoof1/master.m3u8", "hls"),
+              ("Alwan Sport 2", "ALWAN SPORTS", "https://andam.uk/ytlive/alwansport/index.m3u8", "hls"),
+              ("Alwan Sport TV", "ALWAN SPORTS", "http://72321912.vipma.site:80/live/Q23U45Y4/24558261/1275547.m3u8", "hls"),
+              ("Thmanyah 1", "THMANYAH", "http://primetv.cc.cd/thmanyahfhd11/tracks-v1a1/mono.tbin.m3u8", "hls"),
+          ]
+
+          def check(url):
+              req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+              try:
+                  with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                      if r.status != 200:
+                          return False
+                      head = r.read(512).decode("utf-8", errors="ignore")
+                      return ("#EXTM3U" in head or "#EXT-X-" in head or len(head) > 16)
+              except Exception:
+                  return False
+
+          now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+          lines = ["#EXTM3U", f"# Updated: {now}", ""]
+          alive = 0
+
+          for item in CANDIDATES:
+              name, group, url, kind = item[0], item[1], item[2], item[3]
+              if kind == "drm":
+                  lines.append(f'#EXTINF:-1 group-title="{group}",{name}')
+                  lines.append('#KODIPROP:inputstream=inputstream.adaptive')
+                  lines.append(f'#KODIPROP:inputstream.adaptive.license_type={item[4]}')
+                  lines.append(f'#KODIPROP:inputstream.adaptive.license_key={item[5]}')
+                  lines.append(url)
+                  lines.append("")
+                  alive += 1
+              else:
+                  if check(url):
+                      lines.append(f'#EXTINF:-1 group-title="{group}",{name}')
+                      lines.append(url)
+                      lines.append("")
+                      alive += 1
+
+          with open("sports.m3u", "w", encoding="utf-8") as f:
+              f.write("\n".join(lines))
+          print(f"playlist written: {alive} alive")
+          PYEOF
+
+      - name: Commit updated playlist
+        run: |
+          git config user.name "sports-bot"
+          git config user.email "sports-bot@users.noreply.github.com"
+          git add sports.m3u
+          git diff --quiet && git diff --staged --quiet || git commit -m "auto: update sports playlist $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
+
+  build-apk:
+    runs-on: ubuntu-latest
+    needs: update-playlist
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Android project
+        run: |
+          mkdir -p android/app/src/main/java/com/sportsiptv/app
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/values
+
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "SportsIPTV"
+          include ':app'
+          EOF
+
+          cat > android/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          EOF
+
+          cat > android/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat > android/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.sportsiptv.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.sportsiptv.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = '17' }
+              buildFeatures { viewBinding true }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'com.google.android.material:material:1.12.0'
+              implementation 'androidx.recyclerview:recyclerview:1.3.2'
+              implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.4'
+              implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+              implementation 'androidx.media3:media3-exoplayer:1.4.1'
+              implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
+              implementation 'androidx.media3:media3-ui:1.4.1'
+          }
+          EOF
+
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application
+                  android:allowBackup="true"
+                  android:label="Sports IPTV"
+                  android:supportsRtl="true"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/Channel.kt <<'EOF'
+          package com.sportsiptv.app
+          data class Channel(val name: String, val group: String, val url: String)
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/M3UParser.kt <<'EOF'
+          package com.sportsiptv.app
+          object M3UParser {
+              fun parse(content: String): List<Channel> {
+                  val list = ArrayList<Channel>()
+                  var pendingName = ""
+                  var pendingGroup = ""
+                  for (raw in content.lines()) {
+                      val line = raw.trim()
+                      if (line.isEmpty()) continue
+                      if (line.startsWith("#EXTINF")) {
+                          pendingName = line.substringAfter(",", "Unknown").trim()
+                          pendingGroup = Regex("group-title=\"([^\"]+)\"").find(line)?.groupValues?.getOrNull(1) ?: "Other"
+                      } else if (!line.startsWith("#")) {
+                          if (pendingName.isNotEmpty()) {
+                              list.add(Channel(pendingName, pendingGroup, line))
+                              pendingName = ""
+                              pendingGroup = ""
+                          }
+                      }
+                  }
+                  return list
+              }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/PlaylistRepository.kt <<'EOF'
+          package com.sportsiptv.app
+          import kotlinx.coroutines.Dispatchers
+          import kotlinx.coroutines.withContext
+          import java.net.HttpURLConnection
+          import java.net.URL
+          object PlaylistRepository {
+              private const val URL_STR = "https://raw.githubusercontent.com/ahdgegt-spec/sports-iptv/main/sports.m3u"
+              suspend fun fetchChannels(): List<Channel> = withContext(Dispatchers.IO) {
+                  val conn = (URL(URL_STR).openConnection() as HttpURLConnection)
+                  conn.connectTimeout = 10000
+                  conn.readTimeout = 10000
+                  try {
+                      val text = conn.inputStream.bufferedReader().use { it.readText() }
+                      M3UParser.parse(text)
+                  } finally { conn.disconnect() }
+              }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/MainActivity.kt <<'EOF'
+          package com.sportsiptv.app
+          import android.os.Bundle
+          import android.view.View
+          import android.widget.Button
+          import android.widget.ProgressBar
+          import android.widget.Toast
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.lifecycle.lifecycleScope
+          import androidx.media3.common.MediaItem
+          import androidx.media3.exoplayer.ExoPlayer
+          import androidx.media3.ui.PlayerView
+          import androidx.recyclerview.widget.LinearLayoutManager
+          import androidx.recyclerview.widget.RecyclerView
+          import kotlinx.coroutines.launch
+          class MainActivity : AppCompatActivity() {
+              private lateinit var player: ExoPlayer
+              private lateinit var playerView: PlayerView
+              private lateinit var recycler: RecyclerView
+              private lateinit var progress: ProgressBar
+              private lateinit var reloadBtn: Button
+              private lateinit var adapter: ChannelAdapter
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  playerView = findViewById(R.id.playerView)
+                  recycler = findViewById(R.id.recyclerChannels)
+                  progress = findViewById(R.id.progress)
+                  reloadBtn = findViewById(R.id.btnReload)
+                  player = ExoPlayer.Builder(this).build()
+                  playerView.player = player
+                  adapter = ChannelAdapter { ch -> playChannel(ch) }
+                  recycler.layoutManager = LinearLayoutManager(this)
+                  recycler.adapter = adapter
+                  reloadBtn.setOnClickListener { loadChannels() }
+                  loadChannels()
+              }
+              private fun loadChannels() {
+                  progress.visibility = View.VISIBLE
+                  lifecycleScope.launch {
+                      try {
+                          val channels = PlaylistRepository.fetchChannels()
+                          adapter.submit(channels)
+                          progress.visibility = View.GONE
+                          if (channels.isEmpty()) Toast.makeText(this@MainActivity, "القائمة فارغة", Toast.LENGTH_SHORT).show()
+                      } catch (e: Exception) {
+                          progress.visibility = View.GONE
+                          Toast.makeText(this@MainActivity, "فشل التحديث: ${e.message}", Toast.LENGTH_LONG).show()
+                      }
+                  }
+              }
+              private fun playChannel(ch: Channel) {
+                  player.setMediaItem(MediaItem.fromUri(ch.url))
+                  player.prepare()
+                  player.play()
+                  Toast.makeText(this, "تشغيل: ${ch.name}", Toast.LENGTH_SHORT).show()
+              }
+              override fun onDestroy() {
+                  super.onDestroy()
+                  player.release()
+              }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/sportsiptv/app/ChannelAdapter.kt <<'EOF'
+          package com.sportsiptv.app
+          import android.view.LayoutInflater
+          import android.view.View
+          import android.view.ViewGroup
+          import android.widget.TextView
+          import androidx.recyclerview.widget.RecyclerView
+          class ChannelAdapter(private val onClick: (Channel) -> Unit) : RecyclerView.Adapter<ChannelAdapter.Holder>() {
+              private val data = ArrayList<Channel>()
+              fun submit(list: List<Channel>) {
+                  data.clear(); data.addAll(list); notifyDataSetChanged()
+              }
+              class Holder(v: View) : RecyclerView.ViewHolder(v) {
+                  val name: TextView = v.findViewById(R.id.tvName)
+                  val group: TextView = v.findViewById(R.id.tvGroup)
+              }
+              override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+                  val v = LayoutInflater.from(parent.context).inflate(R.layout.item_channel, parent, false)
+                  return Holder(v)
+              }
+              override fun onBindViewHolder(holder: Holder, position: Int) {
+                  val ch = data[position]
+                  holder.name.text = ch.name
+                  holder.group.text = ch.group
+                  holder.itemView.setOnClickListener { onClick(ch) }
+              }
+              override fun getItemCount() = data.size
+          }
+          EOF
+
+          cat > android/app/src/main/res/layout/activity_main.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:background="#0D1117">
+              <androidx.media3.ui.PlayerView
+                  android:id="@+id/playerView"
+                  android:layout_width="match_parent"
+                  android:layout_height="240dp"
+                  app:use_controller="true"
+                  app:show_buffering="when_playing" />
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:padding="8dp">
+                  <Button
+                      android:id="@+id/btnReload"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="تحديث القنوات" />
+                  <ProgressBar
+                      android:id="@+id/progress"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:visibility="gone" />
+              </LinearLayout>
+              <androidx.recyclerview.widget.RecyclerView
+                  android:id="@+id/recyclerChannels"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1" />
+          </LinearLayout>
+          EOF
+
+          cat > android/app/src/main/res/layout/item_channel.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical"
+              android:padding="12dp"
+              android:background="?android:attr/selectableItemBackground">
+              <TextView
+                  android:id="@+id/tvName"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:textColor="#FFFFFF"
+                  android:textSize="16sp"
+                  android:textStyle="bold" />
+              <TextView
+                  android:id="@+id/tvGroup"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:textColor="#8B949E"
+                  android:textSize="12sp" />
+          </LinearLayout>
+          EOF
+
+          echo "Android project generated"
+
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v3
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SportsIPTV-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Create Release on tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/app/build/outputs/apk/debug/app-debug.apk
