@@ -1,0 +1,51 @@
+#EXTM3U
+# التحديث التلقائي: 2026-12-28 12:16 UTC
+# مصدر: GitHub Actions -- sports-iptv
+
+#EXTINF:-1 group-title="BEIN SPORTS",beIN Sports 4 (BDIX)
+http://foxbleu-cdn.com/live/e8:aa:cb:c4:bf:92/aMzpeeG/78381.ts
+
+#EXTINF:-1 group-title="BEIN SPORTS",beIN Sports 6 (BDIX)
+http://s.only4.tv/5593/index.m3u8
+
+#EXTINF:-1 group-title="BEIN SPORTS",beIN Sports 1 Adab
+https://cp11.adabmedia.com/hls2/bein1.m3u8
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=https://ck-dash-mpd.astradamy.com/sooka/bein-2/
+https://dcqkiaqc3sngm.cloudfront.net/CH4/masterCH4.mpd
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN English 2 [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=0b42be2664d7e811d04f3e504e0924c5:ae24090123b8c72ac5404dc152847cb8
+https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/8m8cd46i1t/out/v1/83985c68e4174e90a58a1f2c024be4c9/cenc.mpd
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN English 3 [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=7995c724a13748ed970840a8ab5bb9b3:67bdaf1e2175b9ff682fcdf0e2354b1e
+https://dash-ott.bia-cf.live.pv-cdn.net/pdx-nitro/live/clients/dash/enc/q4u5nwaogz/out/v1/18de6d3e65934f3a8de4358e69eab86c/cenc.mpd
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN Sports 1 FHD [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4
+http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN Sports 2 FHD [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508
+http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8
+
+#EXTINF:-1 group-title="BEIN SPORTS DRM",beIN Sports 3 FHD [DRM]
+#KODIPROP:inputstream=inputstream.adaptive
+#KODIPROP:inputstream.adaptive.license_type=clearkey
+#KODIPROP:inputstream.adaptive.license_key=124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041
+http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8
+
+#EXTINF:-1 group-title="ALWAN SPORTS",Alwan Sport 2
+https://andam.uk/ytlive/alwansport/index.m3u8
