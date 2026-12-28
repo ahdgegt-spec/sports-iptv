@@ -1,99 +1,99 @@
 #EXTM3U
-# Updated: 2026-12-28 13:22 UTC
-# Total: 20 streams (multi-quality forced)
+# Updated: 2026-12-28 13:31 UTC
+# Total: 20
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS",beIN Sports 1 Adab [1080p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [1080p]
 https://cp11.adabmedia.com/hls2/bein1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS",beIN Sports 1 Adab [720p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [720p]
 https://cp11.adabmedia.com/hls2/bein1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS",beIN Sports 1 Adab [480p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [480p]
 https://cp11.adabmedia.com/hls2/bein1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS",beIN Sports 1 Adab [SD]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [SD]
 https://cp11.adabmedia.com/hls2/bein1.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [1080p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [1080p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4
 http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [720p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [720p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4
 http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [480p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [480p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4
 http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [SD]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 1 [DRM] [SD]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=323148d9bf4d481fbbc8067bc227960c:5f4c296e4c543b2c750ba48c2302cec4
 http://tvking.xyz:8080/live/erny7/kng243/8414.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [1080p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [1080p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508
 http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [720p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [720p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508
 http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [480p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [480p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508
 http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [SD]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 2 [DRM] [SD]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=9b9f474f9bd54708809e3a37306d4832:25bb473ed8915a04ee5e755b40c92508
 http://tvking.xyz:8080/live/erny7/kng243/20773.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [1080p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [1080p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041
 http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [720p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [720p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041
 http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [480p]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [480p]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041
 http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/8QxHq7d.png" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [SD]
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS DRM",beIN Sports 3 [DRM] [SD]
 #KODIPROP:inputstream=inputstream.adaptive
 #KODIPROP:inputstream.adaptive.license_type=clearkey
 #KODIPROP:inputstream.adaptive.license_key=124ee769c9914114863c46b9c452a56c:401d3f2fb9e6a5954683fa51d5479041
 http://tvking.xyz:8080/live/erny7/kng243/8413.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/9dJkX1n.png" group-title="ALWAN SPORTS",Alwan Sport 2 [1080p]
+#EXTINF:-1 tvg-logo="" group-title="ALWAN",Alwan Sport 2 [1080p]
 https://andam.uk/ytlive/alwansport/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/9dJkX1n.png" group-title="ALWAN SPORTS",Alwan Sport 2 [720p]
+#EXTINF:-1 tvg-logo="" group-title="ALWAN",Alwan Sport 2 [720p]
 https://andam.uk/ytlive/alwansport/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/9dJkX1n.png" group-title="ALWAN SPORTS",Alwan Sport 2 [480p]
+#EXTINF:-1 tvg-logo="" group-title="ALWAN",Alwan Sport 2 [480p]
 https://andam.uk/ytlive/alwansport/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/9dJkX1n.png" group-title="ALWAN SPORTS",Alwan Sport 2 [SD]
+#EXTINF:-1 tvg-logo="" group-title="ALWAN",Alwan Sport 2 [SD]
 https://andam.uk/ytlive/alwansport/index.m3u8
