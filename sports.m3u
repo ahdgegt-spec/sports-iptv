@@ -1,9 +1,9 @@
 #EXTM3U
-# Updated: 2027-01-01 18:25 UTC
+# Updated: 2027-01-02 00:28 UTC
 # Total: 20
 
-#EXTINF:-1 tvg-logo="" group-title="beIN Sports 1 HD
-http://148.135.207.7:2082/00000/00000/61.ts
+#EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [1080p]
+https://cp11.adabmedia.com/hls2/bein1.m3u8
 
 #EXTINF:-1 tvg-logo="" group-title="BEIN SPORTS",beIN Sports 1 Adab [720p]
 https://cp11.adabmedia.com/hls2/bein1.m3u8
@@ -97,6 +97,3 @@ https://andam.uk/ytlive/alwansport/index.m3u8
 
 #EXTINF:-1 tvg-logo="" group-title="ALWAN",Alwan Sport 2 [SD]
 https://andam.uk/ytlive/alwansport/index.m3u8
-
-#EXTINF:-1 tvg-logo="" group-title="جيي",جيي Sport 2 [SD]
-http://148.135.207.7:2082/00000/00000/61.ts
